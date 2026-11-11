@@ -1,0 +1,208 @@
+---
+title: MCP server
+description: Coaade's Model Context Protocol server, covering its endpoint, authentication, key scopes, rate limits, tool groups, the full tool reference and resources.
+---
+
+The Coaade MCP server lets any MCP client work on a user's Coaade projects with a Coaade API key. For client setup, see [Connect your AI](/docs/cloud-ide/connect-your-ai).
+
+## Endpoint
+
+<Endpoint method="POST" path="/mcp" auth="api-key">
+  MCP over Streamable HTTP. Stateless with JSON responses: no sessions and no server-to-client stream.
+</Endpoint>
+
+| | |
+| --- | --- |
+| URL | `https://api.coaade.com/mcp` |
+| Transport | Streamable HTTP, stateless, JSON responses |
+| Methods | `POST` only. `GET` and `DELETE` return `405`. |
+| Capabilities | `tools`, `resources` |
+| Server name | `coaade` |
+
+The server sends instructions on `initialize` that tell the client's AI how to work: start with `list_projects` and `get_project`, pass `project` (and `owner` for shared projects) to project tools, and confirm destructive tools with the user.
+
+## Authentication
+
+Send a Coaade API key as a bearer token:
+
+```http
+Authorization: Bearer coaade_sk_…
+```
+
+Create keys on the IDE's [Connect AI](https://ide.coaade.com/connect) page or with [`POST /v1/api-keys`](/docs/api/api-keys#create-a-key). The key acts as its owner, with their plan, their projects and their role on shared projects.
+
+A missing, unknown or revoked key returns `401` with a `WWW-Authenticate: Bearer realm="coaade", error="invalid_token"` header and a JSON-RPC error (`-32001`).
+
+## Key scopes
+
+| Scope | Tools offered |
+| --- | --- |
+| `full` (default) | All tools |
+| `read` | Only tools that don't change anything. `run_sql` accepts only `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, `VALUES` and `TABLE` statements. |
+
+Keys created before scopes existed are `full`.
+
+## Rate limits
+
+| Limit | Value |
+| --- | --- |
+| Per API key | 120 requests per minute (sliding window) |
+| Per endpoint | 600 requests per minute |
+
+Over the per-key limit, the server returns `429` with JSON-RPC error `-32029`. Wait a minute and retry.
+
+## Tool groups
+
+Add `?groups=` with a comma-separated list to offer only some groups. Unknown names are ignored.
+
+```text
+https://api.coaade.com/mcp?groups=projects,files,deploy
+```
+
+## Tool conventions
+
+- **Project tools** take `project` (the slug from `list_projects`) and, for a project shared with the user, `owner` (the owner's ID from `list_projects`).
+- Each tool has a minimum role: `viewer`, `editor` or `owner`. Calls below that role fail with a clear message.
+- Tools carry MCP annotations: `readOnlyHint` for tools that only look, `destructiveHint` for ones that can't be undone.
+- Errors come back as tool results with `isError: true` and a plain-language message.
+- Results longer than 100,000 characters are cut, with a note saying so.
+- File changes are saved to the project's storage automatically, a few seconds after the last change.
+- Every call is recorded in an audit log with the key, tool, project, result and duration.
+
+## Tool reference
+
+Legend: **R** read-only, **W** changes something, **D** destructive. **Role** is the minimum project role.
+
+### Projects
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `list_projects` | R | — | Your projects and ones shared with you, with slugs, deploy URLs, your role and owner IDs |
+| `get_project` | R | viewer | A project's live state: deploy, databases, GitHub link, schedules, Copilot CTO, App Test |
+| `create_project` | W | — | Create a project (`name`, optional `template`: `blank`, `html`, `node`, `python`, `react`). Returns its slug. |
+| `rename_project` | W | owner | Rename a project (`new_name`). The slug changes too. |
+
+### Files and terminal
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `list_files` | R | viewer | List project files |
+| `read_file` | R | viewer | Read a file with line numbers. `start_line`/`end_line` for large files (up to 2,000 lines at a time). |
+| `search_files` | R | viewer | Grep the project (`query`, optional `regex`, `path`, `ignore_case`, `max_results` up to 300). Skips `node_modules`, `.git`, `.venv`. |
+| `write_file` | W | editor | Create or replace a whole file. Parent folders are created. |
+| `edit_file` | W | editor | Replace exact text (`old_text` → `new_text`, optional `replace_all`). Fails if the text is missing or not unique. |
+| `delete_file` | D | editor | Delete a file |
+| `rename_file` | W | editor | Rename or move a file |
+| `run_command` | W | editor | Run a shell command in the workspace and return output and exit code. `background: true` for servers and long jobs. Docker isn't available. |
+| `task_output` | R | viewer | Output of a background task |
+| `task_stop` | W | editor | Stop a background task |
+
+### Deploy
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `deploy` | W | editor | Deploy to `https://<name>.coaade.app`. Server apps listen on `PORT`. |
+| `deploy_logs` | R | viewer | Deploy and build logs |
+| `deploy_set_env` | W | editor | Set environment variables for the deployed app |
+| `stop_deploy` | D | owner | Take the site offline (deploy again to bring it back) |
+| `list_domains` | R | owner | Custom domains and whether each is verified |
+
+### Databases
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `db_list` | R | viewer | The project's databases |
+| `db_create` | W | editor | Create a PostgreSQL, MongoDB or Redis database |
+| `db_connection` | R | editor | Connection URL and credentials, for the project's `.env` only |
+| `db_size` | R | viewer | Database size and limit |
+| `db_delete` | D | owner | Delete a database |
+| `run_sql` | R | viewer | Run SQL on a PostgreSQL database (`db_id`, `sql`). Returns rows as JSON. Viewers and read-only keys can only read. |
+
+### GitHub
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `github_status` | R | viewer | Whether GitHub is connected and the linked repository |
+| `github_repos` | R | viewer | Repositories the Coaade GitHub App can use |
+| `github_activity` | R | viewer | Recent commits and pull requests |
+| `github_link_repo` | W | editor | Link the project to a repository |
+| `github_push` | W | editor | Commit and push |
+| `github_pull` | W | editor | Pull new commits |
+
+### App Test
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `run_app_test` | W | editor | Start App Test on the deployed site (`goal`, optional start `url`). Runs in the background and returns a run ID. Paid plans. |
+| `list_test_runs` | R | viewer | Recent runs with goal, status and verdict |
+| `get_test_run` | R | viewer | One run: status, verdict, checks, bugs with steps to reproduce, page errors, and the Playwright spec with `include_spec: true` |
+
+### Coaade Code
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `ask_coaade` | W | editor | Hand a `task` to Coaade Code. Runs in the background as an AI Chat session the user can watch on the dashboard. Optional `session_id` to continue, `autonomous` (default `true`, paid plans). |
+| `get_session` | R | viewer | Whether a session is still working, and its latest messages (`last`, default 6) |
+| `list_sessions` | R | viewer | Saved AI Chat sessions, newest first |
+
+### Memory
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `memory_list` | R | viewer | The project's memory notes (optional `query`) |
+| `memory_add` | W | editor | Save a note, or remove one. Never store secrets. |
+| `memory_search` | R | viewer | Search memory notes |
+
+### Scheduled tasks
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `schedule_list` | R | viewer | The project's scheduled tasks |
+| `schedule_create` | W | editor | Create a scheduled task |
+| `schedule_update` | W | editor | Change a scheduled task |
+| `schedule_run_now` | W | editor | Run a scheduled task now |
+| `schedule_delete` | D | editor | Delete a scheduled task |
+
+### Copilot CTO
+
+Owner only, on plans with Copilot CTO (Pro and above).
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `cto_proposals` | R | owner | Proposals with their status (`status`: `pending` by default, `approved`, `declined`, `all`) |
+| `cto_decide` | W | owner | Approve or decline a proposal (`id`, `decision`, optional `note`). Approved work happens on a `cto/` branch. |
+| `cto_reports` | R | owner | Recent reviews and tasks with summaries |
+| `cto_health` | R | owner | Recent health checks of the deployed app |
+
+### Account
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `usage_quota` | R | — | Your plan and what's used of each quota |
+| `report_bug` | W | — | Report a bug in Coaade itself (`summary`, optional `project`). The team replies by email. |
+
+## Resources
+
+For clients that read MCP resources, each of the user's 50 most recent projects has two:
+
+| URI | Contents |
+| --- | --- |
+| `coaade://project/<slug>/state` | Same as `get_project` |
+| `coaade://project/<slug>/memory` | Same as `memory_list` |
+
+For a shared project, add `?owner=<owner id>`.
+
+## Example: raw JSON-RPC
+
+```bash
+curl https://api.coaade.com/mcp \
+  -H "Authorization: Bearer $COAADE_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{ "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": { "name": "list_projects", "arguments": {} } }'
+```
+
+## Usage and limits
+
+Tools run within the key owner's plan: project, storage, database, build and workspace limits all apply. `run_app_test` and `ask_coaade` run on Coaade AI and appear on the owner's [Usage](/docs/cloud-ide/usage) page.

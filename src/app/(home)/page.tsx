@@ -84,6 +84,8 @@ const guides = [
   { title: 'Run a model bigger than your RAM', href: '/docs/strataflow/quickstart' },
   { title: 'Compare plans and limits', href: '/docs/get-started/plans-and-limits' },
   { title: 'Authenticate against the Cloud API', href: '/docs/api/authentication' },
+  { title: 'Connect Claude Code, Kiro or Cursor over MCP', href: '/docs/cloud-ide/connect-your-ai' },
+  { title: 'Connect GitHub and push from the IDE', href: '/docs/cloud-ide/git-and-github' },
 ];
 
 const principles = [

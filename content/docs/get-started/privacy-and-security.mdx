@@ -14,6 +14,7 @@ Coaade products split into two groups: **local** products that run on your hardw
 | CLI, `manager` provider | Your computer | Requests go to the Desktop App's loopback API on `127.0.0.1`. |
 | CLI, `bedrock` provider | Amazon Bedrock | Selected prompts, source files and tool results are sent to AWS Bedrock in the region you configure. The CLI always shows which provider is active. |
 | Cloud IDE | Coaade Cloud | Your project, terminal and AI chat run on Coaade Cloud. |
+| Your AI tool via Coaade MCP | Your tool's provider, and Coaade Cloud | Your tool's model reads the files and output it requests through MCP. The work itself runs on Coaade Cloud. |
 
 ## Account security
 
@@ -30,6 +31,7 @@ Coaade products split into two groups: **local** products that run on your hardw
 - **Copilot CTO never acts alone.** Its proposals need your approval, and approved work happens on a separate `cto/` branch.
 - **Sharing is role-based.** Viewers of a shared project can read and ask the AI, but never change files.
 - **Code quality scans** flag hardcoded secrets in your project.
+- **Connected AI tools** use API keys you can make read-only and revoke at any time. Every MCP tool call is audit-logged, and destructive tools are marked so your client asks first. See [Connect your AI](/docs/cloud-ide/connect-your-ai#permissions).
 
 ## CLI safeguards
 

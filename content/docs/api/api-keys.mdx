@@ -3,7 +3,7 @@ title: API keys
 description: Create, list, revoke and verify coaade_sk_ API keys.
 ---
 
-API keys look like `coaade_sk_` followed by 40 letters and digits. Coaade stores only a SHA-256 hash, so the full key is returned **once**, when you create it.
+API keys look like `coaade_sk_` followed by 40 letters and digits. They authenticate the [MCP server](/docs/api/mcp-server), the Desktop App's local API and model serving. Coaade stores only a SHA-256 hash, so the full key is returned **once**, when you create it.
 
 | Plan | Active keys |
 | --- | --- |
@@ -25,6 +25,7 @@ API keys look like `coaade_sk_` followed by 40 letters and digits. Coaade stores
       "name": "Default key",
       "keyPrefix": "coaade_sk_Ab3x",
       "keyHash": "9f86d08…",
+      "scope": "full",
       "lastUsedAt": "2026-11-10T18:02:11.000Z",
       "createdAt": "2026-10-02T14:30:00.000Z"
     }
@@ -45,21 +46,23 @@ API keys look like `coaade_sk_` followed by 40 letters and digits. Coaade stores
 <TypeTable
   type={{
     name: { type: 'string', description: '1 to 64 characters.', default: '"Default key"' },
+    scope: { type: '"full" | "read"', description: 'read gives read-only access: the MCP server offers only tools that look.', default: '"full"' },
   }}
 />
 
 ```bash
 curl -X POST https://api.coaade.com/v1/api-keys \
   -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
-  -d '{ "name": "CI" }'
+  -d '{ "name": "Claude Code", "scope": "read" }'
 ```
 
 ```json title="Response 201"
 {
   "id": "8d2e…",
-  "name": "CI",
+  "name": "Claude Code",
   "key": "coaade_sk_Ab3x…",
   "keyPrefix": "coaade_sk_Ab3x",
+  "scope": "read",
   "keyHash": "9f86d08…",
   "createdAt": "2026-11-11T09:30:00.000Z"
 }
