@@ -1,0 +1,82 @@
+---
+title: Configuration
+description: The CLI config file, providers, environment variables and where the CLI stores its data.
+---
+
+## Config file
+
+Settings live in `~/.coaade/cli/config.json`. Run `coaade config` to print the current (non-secret) settings and the file's path.
+
+```json title="~/.coaade/cli/config.json"
+{
+  "provider": "bedrock",
+  "model": "us.anthropic.claude-opus-4-6-v1",
+  "region": "us-east-1",
+  "manager_url": "http://127.0.0.1:11434",
+  "max_tokens": 8192,
+  "skill_dir": null
+}
+```
+
+<TypeTable
+  type={{
+    provider: { type: '"bedrock" | "manager"', description: 'Where the model runs.', default: '"bedrock"' },
+    model: { type: 'string', description: 'The Bedrock inference profile or model ID.', default: '"us.anthropic.claude-opus-4-6-v1"' },
+    region: { type: 'string', description: 'AWS region for Bedrock.', default: '"us-east-1"' },
+    manager_url: { type: 'string', description: 'Coaade Manager\'s local API. Must be a loopback origin.', default: '"http://127.0.0.1:11434"' },
+    max_tokens: { type: 'number', description: 'Maximum tokens per response, 1 to 32,768.', default: '8192' },
+    skill_dir: { type: 'string | null', description: 'Folder of skill manifests for the bedrock provider. Defaults to ~/.coaade/skills.', default: 'null' },
+  }}
+/>
+
+## Providers
+
+### `bedrock`
+
+Runs the model on Amazon Bedrock with streaming responses, images and tool calls. Needs a Coaade sign-in and a Bedrock API key (`AWS_BEARER_TOKEN_BEDROCK` or `coaade auth bedrock`).
+
+- `--region` overrides `AWS_REGION`, then `AWS_DEFAULT_REGION`, then the saved region.
+- `--model` overrides the model. When you change region, pick a model or inference profile that exists there; the CLI doesn't rewrite it for you.
+
+Your prompts, the files the agent reads and tool results are sent to AWS Bedrock. Model access and AWS permissions follow your AWS account.
+
+### `manager`
+
+Runs on the active local model in [Coaade Manager](/docs/desktop-app). Manager must be running. Needs a Coaade sign-in and a Manager API key (`COAADE_MANAGER_API_KEY` or `coaade auth manager`). Responses arrive complete rather than streamed, and images aren't supported.
+
+```bash
+coaade --provider manager "Explain this project"
+coaade --provider manager model list
+coaade --provider manager model use MODEL_ID
+coaade skill            # list Manager's installed skill packs
+coaade runtime start    # start Manager's local engine
+coaade runtime stop
+```
+
+## Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `AWS_BEARER_TOKEN_BEDROCK` | Bedrock API key |
+| `AWS_REGION`, `AWS_DEFAULT_REGION` | Bedrock region |
+| `COAADE_MANAGER_API_KEY` | API key for Coaade Manager's local API |
+| `BRAVE_SEARCH_API_KEY` | Enables the `web_search` tool |
+| `COAADE_CLI_HOME` | Moves CLI config, keys, sessions and project settings (default `~/.coaade/cli`) |
+| `COAADE_DATA_DIR` | Moves the shared account database folder (for testing) |
+| `COAADE_API_URL` | Overrides the Coaade Cloud API endpoint. Must be HTTPS except on loopback. |
+| `VISUAL`, `EDITOR` | External editor for **Ctrl+G** |
+| `NO_COLOR` | Turns off colors |
+
+Environment variables take priority over saved key files.
+
+## Where data is stored
+
+| Path | Contents |
+| --- | --- |
+| `~/.coaade/coaade.db` | Shared account session, plan and usage (owned by Manager) |
+| `~/.coaade/cli/config.json` | CLI settings |
+| `~/.coaade/cli/bedrock.key`, `manager.key` | Saved provider keys (`0600`) |
+| `~/.coaade/cli/sessions/` | Saved conversations |
+| `~/.coaade/cli/checkpoints/` | File snapshots for `/rewind` |
+| `~/.coaade/cli/projects/` | Per-project memory, permissions and plugin settings |
+| `~/.coaade/skills/` | Skill manifests |

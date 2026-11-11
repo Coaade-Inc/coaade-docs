@@ -1,0 +1,48 @@
+---
+title: API keys and licenses
+description: Create and revoke Coaade API keys, and manage Team seats from Coaade Manager.
+---
+
+## API keys
+
+API keys let local tools and integrations call Coaade on your behalf. They look like `coaade_sk_` followed by 40 characters.
+
+### Create a key
+
+1. Open **API Keys**.
+2. Create a key and give it a name (the default is "Default key").
+3. **Copy the key now.** It's shown once. Coaade stores only a hash and can't show it again.
+
+### Use a key
+
+- The [local API](/docs/desktop-app/local-api) requires a key in every request.
+- The CLI's local provider reads it from `COAADE_MANAGER_API_KEY`, or from `coaade auth manager`.
+
+### Revoke a key
+
+Click **Revoke** next to the key and confirm. Anything using it stops working right away.
+
+### Key limits
+
+| Plan | Active keys |
+| --- | --- |
+| Free | 1 |
+| Pro | 1 |
+| Team | 5 |
+| Enterprise | Unlimited |
+
+<Callout type="warn">
+  Treat API keys like passwords. Don't commit them to Git or paste them into chats. If a key leaks, revoke it and
+  create a new one.
+</Callout>
+
+## Team licenses
+
+On the Team plan, the account owner buys seats and assigns them on the **Licenses** page.
+
+- **Invite** teammates by email. Each member signs in with their own Coaade account and gets the Team plan's benefits.
+- **Seat changes** show a preview first: the prorated amount added to your bill now, then the per-seat price each billing period.
+- **Remove** a member to free their seat.
+- **Leave team** from the same page if you're a member. Your account returns to its own plan.
+
+Members on a seat see their plan as read-only; billing is managed by the owner.

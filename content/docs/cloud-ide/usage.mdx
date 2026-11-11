@@ -1,0 +1,28 @@
+---
+title: Usage and quotas
+description: See what you've used of each plan quota, live, and what happens when you reach a limit.
+---
+
+Every quota is shown live on the IDE dashboard and on the **Usage** page, with per-project detail.
+
+## What's tracked
+
+| Quota | Resets |
+| --- | --- |
+| AI requests and tokens (other models only) | Daily, at midnight UTC |
+| AI credits (other models only) | Monthly, on the 1st (UTC) |
+| AI web searches | Daily |
+| Build minutes | Monthly |
+| Bandwidth and requests | Monthly |
+| Storage and files | — (per project) |
+| Databases | — (per plan) |
+
+Coaade Code 2.0 is unlimited, so AI limits only apply when you pick another model. See [Plans and limits](/docs/get-started/plans-and-limits) for the numbers on each plan.
+
+## When you reach a limit
+
+The IDE tells you which quota you've reached. Daily quotas reset the next day and monthly ones at the start of the next calendar month. To get more right away, upgrade your plan.
+
+## From the API
+
+Your live quota report is also available from the Cloud API at [`GET /v1/usage/quotas`](/docs/api/usage#get-quotas).

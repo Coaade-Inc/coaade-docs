@@ -1,0 +1,38 @@
+---
+title: Models overview
+description: Coaade's compact, domain-expert models, what each one is for, and where you can use them.
+---
+
+Coaade builds **specialized** models instead of one general model: each line is an expert in its domain and small enough to run on hardware you already own.
+
+| Model line | Purpose | Status |
+| --- | --- | --- |
+| [**Coaade Code**](/docs/models/coaade-code) | Software engineering: chat and agentic coding | 1.0 trained; 2.0 in development |
+| [**Coaade Mind**](/docs/models/coaade-mind) | On-device personal intelligence: tool calling, decisions, your data | Planned |
+
+## Where models run
+
+| Where | How |
+| --- | --- |
+| **Cloud IDE** | AI Chat runs Coaade Code 2.0 on Coaade Cloud. Paid plans can choose other models. |
+| **Desktop App** | Install a model on the **Models** page and chat offline. |
+| **CLI** | Use a local model through the `manager` provider. |
+| **StrataFlow** | Run large Mixture-of-Experts models in bounded RAM. Coaade Mind is designed to run on it. |
+| **Coaade Cloud** | Deploy models on private, dedicated infrastructure for your team. Speed depends on plan: normal inference on Pro, fast on Team, real-time on Enterprise. |
+
+## Why small, specialized models
+
+- **They run locally.** No per-token fees, no data leaving your device, and they work offline.
+- **They're fast.** Small models answer quickly on ordinary laptops.
+- **They're good where it matters.** Training focuses on one domain instead of everything.
+- **They're efficient.** Mixture-of-Experts designs use only a fraction of their weights per token.
+
+## The model registry
+
+The list of currently available models, with sizes and hardware requirements, is public:
+
+```bash
+curl https://api.coaade.com/v1/models/registry
+```
+
+See [Models and skills](/docs/api/models-and-skills).

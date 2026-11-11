@@ -1,0 +1,90 @@
+---
+title: AI Chat (Coaade Code 2.0)
+description: Work with Coaade Code 2.0 in the Cloud IDE, including modes, autonomous work, context mentions, slash commands, images and undo.
+---
+
+Coaade Code 2.0 is the AI engineer in the Cloud IDE's **AI Chat** panel. It understands your whole project, uses real tools and carries a task from request to deploy. It works through structured tool calls rather than by parsing text, so file edits are reliable.
+
+## What it can do
+
+- Create and edit files across the project
+- Install packages and run commands to check its own work
+- Link your GitHub repository, commit, push and pull
+- Create databases and set environment variables
+- Deploy, read deploy logs and fix failed builds
+- Search the web and read pages for current docs, listing the sources it used
+- Split large investigations across parallel helpers that read the codebase at the same time
+- Show its plan as a live task list, and ask you one focused question when a choice really matters
+
+All of this stays within your plan's limits.
+
+## Modes
+
+| Mode | What it does | Changes files? |
+| --- | --- | --- |
+| **Agent** | Builds, fixes and refactors with every tool available. The default. | Yes |
+| **Spec** | Turns your request into requirements, a design and a task list, then implements it task by task. | Yes, after the spec |
+| **Ask** | Answers questions about your code with read-only tools. It explains and suggests. | Never |
+
+Use **Spec** for bigger features where you want to agree on the plan first, and **Ask** when you only want to understand something.
+
+## Autonomous or step by step
+
+| | Behavior | Plans |
+| --- | --- | --- |
+| **Autonomous off** | Coaade works with you step by step. You approve or reject each change, optionally with a note, before it happens. | All plans |
+| **Autonomous on** | Coaade works through the whole task on its own, checks its work and stops only when it's done or needs you. | Pro, Team, Enterprise |
+
+## Add context with @mentions
+
+Type `@` in the chat box to attach context:
+
+| Mention | Attaches |
+| --- | --- |
+| `@file` | A specific file |
+| `@terminal` | Recent terminal output |
+| `@errors` | Errors from the Console |
+| `@all-files` | The project's file list |
+
+You can also paste, drop or upload **screenshots and images**. Coaade Code reads them, which helps with layout bugs and error dialogs.
+
+## Slash commands
+
+Type `/` to open the command menu.
+
+| Command | What it does |
+| --- | --- |
+| `/fix` | Fix errors and bugs in the current file |
+| `/explain` | Explain the current file |
+| `/refactor` | Refactor for better code |
+| `/test` | Generate test cases |
+| `/run` | Run a command and fix what fails |
+| `/search` | Find where something is in the project |
+| `/diff` | Show the changes in a file |
+| `/create` | Create a new file |
+| `/deploy` | Open the Deploy dialog |
+| `/clear` | Clear the conversation |
+
+## Undo AI changes
+
+**Undo AI file changes** puts back every file the AI wrote, edited or created in its last reply, in one click.
+
+## Chat history and export
+
+Chats are saved per project and are searchable. Use **Export as Markdown** to download any chat.
+
+## Choosing a model
+
+On Free, AI Chat always uses Coaade Code 2.0. On paid plans you can choose other models from the model picker. Coaade Code 2.0 is unlimited and doesn't use credits. Other models use your monthly AI credits (1,000 on Pro, 2,000 on Team, unlimited on Enterprise) and count toward the daily request and token limits.
+
+## Tips for good results
+
+- Say what "done" means: "the form validates email and shows an inline error".
+- Mention files and constraints: "keep using Tailwind; don't add new dependencies".
+- Attach the error with `@errors` or `@terminal` instead of describing it.
+- For a large feature, start in **Spec** mode and review the plan first.
+- Put lasting preferences in [Project memory](/docs/cloud-ide/memory) so you don't have to repeat them.
+
+## Limits
+
+Coaade Code 2.0 has no message, request or token limits on any plan. Other models are limited by your plan's monthly credits and daily requests and tokens, and web searches have a daily cap. See [Plans and limits](/docs/get-started/plans-and-limits#daily-and-monthly-quotas).

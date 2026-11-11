@@ -1,0 +1,27 @@
+{
+  "title": "Cloud IDE",
+  "description": "Build, run and ship from your browser",
+  "icon": "Monitor",
+  "root": true,
+  "pages": [
+    "---Overview---",
+    "index",
+    "projects",
+    "editor",
+    "---AI---",
+    "ai-chat",
+    "copilot-cto",
+    "app-test",
+    "memory",
+    "scheduled-tasks",
+    "---Run and ship---",
+    "terminal-and-preview",
+    "git-and-github",
+    "deploy",
+    "databases",
+    "---Extend---",
+    "plugins-and-starters",
+    "sharing-and-teams",
+    "usage"
+  ]
+}

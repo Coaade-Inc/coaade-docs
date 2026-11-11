@@ -1,0 +1,100 @@
+---
+title: Usage
+description: Read live plan quotas and monthly usage summaries, and report usage from local apps.
+---
+
+## Get quotas
+
+<Endpoint method="GET" path="/v1/usage/quotas" auth="bearer">
+  Everything the account has used of each plan quota, live. Not cached.
+</Endpoint>
+
+```json title="Response 200 (abridged)"
+{
+  "plan": "pro",
+  "planName": "Pro",
+  "generatedAt": "2026-11-11T09:30:00.000Z",
+  "workspaceLimits": true,
+  "resets": { "day": "2026-11-12T00:00:00.000Z", "month": "2026-12-01T00:00:00.000Z" },
+  "quotas": [
+    { "id": "ai-credits", "group": "AI", "label": "AI credits this month", "used": 112.5, "limit": 1000, "unit": "count", "resets": "month" },
+    { "id": "projects", "group": "Projects", "label": "Projects", "used": 7, "limit": 25, "unit": "count" },
+    { "id": "build-minutes", "group": "Builds", "label": "Build minutes this month", "used": 42, "limit": 2000, "unit": "minutes", "resets": "month" },
+    { "id": "ram", "group": "Compute", "label": "RAM per workspace", "used": null, "limit": 2147483648, "unit": "bytes" }
+  ],
+  "projects": [
+    {
+      "slug": "pricing-page",
+      "name": "Pricing page",
+      "deployed": true,
+      "deployType": "static",
+      "deployUrl": "https://pricing-page.coaade.app",
+      "files": 48,
+      "storageBytes": 1830221,
+      "requestsThisMonth": 0,
+      "bandwidthThisMonth": 0,
+      "databases": [],
+      "customDomains": []
+    }
+  ]
+}
+```
+
+### Quota fields
+
+<TypeTable
+  type={{
+    id: { type: 'string', description: 'Stable ID, e.g. "ai-requests", "storage", "postgresql".' },
+    group: { type: '"AI" | "Projects" | "Builds" | "Network" | "Databases" | "Team" | "Compute"', description: 'Section for display.' },
+    label: { type: 'string', description: 'Human-readable name.' },
+    used: { type: 'number | null', description: 'Amount used. null for allocations with nothing to count, such as RAM.' },
+    limit: { type: 'number | null', description: 'null means unlimited or custom; 0 means not on this plan.' },
+    unit: { type: '"count" | "bytes" | "minutes" | "seconds" | "vcpu"', description: 'Unit of used and limit.' },
+    resets: { type: '"day" | "month"', description: 'When used returns to zero. See the top-level resets for exact times.' },
+    note: { type: 'string', description: 'Extra context, e.g. "Your largest project".' },
+  }}
+/>
+
+Quota IDs include `ai-messages`, `ai-requests`, `ai-credits`, `projects`, `deployed`, `storage`, `files`, `upload`, `build-minutes`, `builds`, `bandwidth`, `requests`, `postgresql`, `redis`, `mongodb`, `seats`, `sleep`, `vcpu`, `ram`, `processes` and `timeout`.
+
+AI message, request and token limits only apply to models other than Coaade Code 2.0, which is unlimited.
+
+## Get a monthly summary
+
+<Endpoint method="GET" path="/v1/usage/summary" auth="bearer">
+  Totals reported by local apps for one month.
+</Endpoint>
+
+| Query | Description |
+| --- | --- |
+| `month` | `YYYY-MM`. Defaults to the current month. |
+
+```json title="Response 200"
+{ "month": "2026-11", "totalMessages": 318, "totalTokens": 412880, "peakModels": 2, "peakStorage": 4831838208 }
+```
+
+## Report local usage
+
+<Endpoint method="POST" path="/v1/usage/report" auth="bearer">
+  Report daily usage from a local app such as the Desktop App.
+</Endpoint>
+
+<TypeTable
+  type={{
+    deviceId: { type: 'string', description: 'The reporting device.', required: true },
+    reports: { type: 'object[]', description: 'One entry per day (see below).', required: true },
+  }}
+/>
+
+Each report has `date` (`YYYY-MM-DD`, required), `messagesSent` (required) and optionally `tokensConsumed`, `modelsActive` and `storageUsedBytes`. All numbers are non-negative integers.
+
+```json title="Request"
+{
+  "deviceId": "laptop-1",
+  "reports": [{ "date": "2026-11-10", "messagesSent": 24, "tokensConsumed": 31200, "modelsActive": 1 }]
+}
+```
+
+```json title="Response 200"
+{ "accepted": 1, "currentMonthTotal": { "messages": 318 } }
+```

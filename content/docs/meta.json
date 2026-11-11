@@ -1,0 +1,4 @@
+{
+  "title": "Coaade Docs",
+  "pages": ["get-started", "cloud-ide", "desktop-app", "cli", "strataflow", "models", "api"]
+}

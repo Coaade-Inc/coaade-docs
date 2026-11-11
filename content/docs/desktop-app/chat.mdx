@@ -1,0 +1,27 @@
+---
+title: Chat
+description: Chat with local models in Coaade Manager, with saved history and model selection, fully on your machine.
+---
+
+**Chat** is the page Coaade Manager opens to. It works like other AI chat apps, but runs on the model installed on your computer, so no prompt or reply leaves it.
+
+## Start a conversation
+
+1. Pick a model with the model selector. Only installed models are listed.
+2. Type your message. Replies stream in as they're generated.
+
+## History
+
+Past conversations are listed under **Recent Chats**. Open one to continue it, or start a new conversation.
+
+## Extensions in chat
+
+If you've installed [extensions](/docs/desktop-app/extensions) for the active model, Manager detects when one is relevant to your message and adds its instructions automatically.
+
+## When chat doesn't respond
+
+| Message | What to do |
+| --- | --- |
+| **AI Runtime Stopped** | Click **Start Runtime** in the banner, or run `coaade runtime start`. |
+| **AI Runtime Not Found** | The engine isn't installed yet. Click **Download** (about 50 MB) under **Settings → AI Runtime**, or **Retry** if a download failed. |
+| **Model not found.** | Install a model on the **Models** page. |

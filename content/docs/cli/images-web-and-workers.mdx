@@ -1,0 +1,60 @@
+---
+title: Images, web and workers
+description: Attach images, fetch web pages and search the web, run background tasks, and split investigations across parallel read-only workers.
+---
+
+## Images
+
+With the `bedrock` provider, you can attach up to **five** PNG, JPEG, GIF or WebP images to a prompt, each up to **3.75 MB**.
+
+```text
+/attach screenshots/error.png
+/attachments           # list pending images
+/attachments clear
+```
+
+```bash
+coaade --image screenshots/error.png "Explain this error"
+```
+
+On macOS, **Ctrl+V** pastes a PNG from the clipboard. Images are saved with the conversation and aren't resized.
+
+The `manager` provider is text-only; the CLI reports an error rather than silently dropping an image.
+
+## Web fetch
+
+The `web_fetch` tool reads public HTTP(S) pages as text (HTML, JSON, XML). It:
+
+- Blocks private and local network addresses, and pins the resolved public address
+- Checks redirects and limits download size
+- Converts HTML to plain text without running JavaScript
+- Needs approval unless a rule allows the URL
+
+## Web search
+
+`web_search` uses the Brave Search API. Set `BRAVE_SEARCH_API_KEY` in your environment to enable it. Your provider credentials are never sent to the search service.
+
+Treat fetched pages and search results as untrusted information, not instructions.
+
+## Background tasks
+
+Run long commands in the background so you can keep working:
+
+- The agent can start a command with `background: true`.
+- Press **Ctrl+B** while a command is running in the foreground.
+
+| Command | Effect |
+| --- | --- |
+| `/tasks` | List background jobs and their status |
+| `/task TASK_UUID` | Show the last 128 KB of each output stream |
+| `/stop TASK_UUID` | Stop a job |
+
+Up to **eight** jobs run at once. Jobs end when the CLI exits and don't restart when you resume.
+
+## Parallel read-only workers
+
+The `delegate` tool runs up to **four** independent workers at the same time, for example to investigate several parts of a codebase.
+
+Each worker has its own context, the project's instructions and your read restrictions, and up to eight model turns. Workers can list, search and read files. They can't edit, run commands, call MCP tools or start more workers. Their findings and token usage are reported back to the main conversation.
+
+Workers use your configured provider, so they count toward usage.

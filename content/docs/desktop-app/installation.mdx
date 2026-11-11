@@ -1,0 +1,86 @@
+---
+title: Installation
+description: System requirements and how to install Coaade Manager and the CLI on macOS, Windows and Linux.
+---
+
+<Callout type="warn" title="Downloads are paused">
+  The Desktop App beta has closed. Downloads return with the launch of Coaade Code 2.0. Use **Get Notified** on
+  [coaade.com/download](https://www.coaade.com/download) to hear when they're back. In the meantime, the
+  [Cloud IDE](/docs/cloud-ide) works in any browser with nothing to install.
+</Callout>
+
+## System requirements
+
+| | Minimum | Recommended |
+| --- | --- | --- |
+| Operating system | Windows 10, macOS 11, or a recent Linux | Latest version |
+| Memory | 4 GB RAM | 8 GB RAM or more |
+| Storage | 10 GB free | SSD |
+| CPU | Intel Core i5 / AMD Ryzen 5 or better | |
+| GPU | Not required | NVIDIA or AMD GPU for faster inference |
+
+Run [System Check](/docs/desktop-app/system-check) after installing to see exactly which models your machine supports.
+
+## Installers
+
+Each release pairs a Manager version with a matching CLI version and ships for these platforms:
+
+| Platform | Architectures | Package |
+| --- | --- | --- |
+| macOS | Apple silicon (arm64), Intel (x64) | `.dmg` |
+| Windows | x64, arm64, x86 | Installer for the current user (`.exe`) |
+| Linux | x64, arm64 | `.AppImage` |
+
+<Tabs items={['macOS', 'Windows', 'Linux']}>
+<Tab value="macOS">
+
+1. Open the `.dmg` and drag **Coaade Manager** to **Applications**.
+2. Open it from Applications.
+
+</Tab>
+<Tab value="Windows">
+
+1. Run the installer. It installs for your user account, so no administrator rights are needed.
+2. Open **Coaade Manager** from the Start menu.
+
+</Tab>
+<Tab value="Linux">
+
+```bash
+chmod +x Coaade-Manager-*.AppImage
+./Coaade-Manager-*.AppImage
+```
+
+</Tab>
+</Tabs>
+
+## Command-line installer
+
+A one-line installer downloads Manager and the CLI together, verifies their SHA-256 checksums and installs both for the current user. It will be published with the next release:
+
+<Tabs items={['macOS / Linux', 'Windows (PowerShell)']}>
+<Tab value="macOS / Linux">
+
+```bash
+curl -fsSL https://api.coaade.com/public/install.sh | sh
+```
+
+</Tab>
+<Tab value="Windows (PowerShell)">
+
+```powershell
+irm https://api.coaade.com/public/install.ps1 | iex
+```
+
+</Tab>
+</Tabs>
+
+## First launch
+
+1. **Sign in** or **create an account**. New accounts verify their email before signing in.
+2. Manager sets up its local database and installs the bundled CLI into `~/.coaade/bin`, adding it to your `PATH`. Open a new terminal and run `coaade --version` to check.
+3. Open **Models** and install a model.
+
+## Uninstall
+
+Quit Coaade from the tray icon, then remove the app as usual for your platform. To remove local data too, delete the `~/.coaade` folder. This removes downloaded models, saved sessions and settings.

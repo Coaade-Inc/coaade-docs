@@ -1,0 +1,56 @@
+---
+title: Databases
+description: Create managed PostgreSQL, MongoDB and Redis databases per project, connect them automatically, and query them from the IDE.
+---
+
+Create a database from the IDE's database panel, or ask Coaade Code to create one. It's wired into your app for you.
+
+## Engines and plan limits
+
+| Engine | Free | Pro | Team | Enterprise |
+| --- | --- | --- | --- | --- |
+| **PostgreSQL** | — | 2 databases, 1 GB each | 5 databases, 4 GB each | Custom |
+| **MongoDB** | 1 database, 64 MB | 2 databases, 1 GB each | 3 databases, 2 GB each | Custom |
+| **Redis** | — | — | 2 instances, 256 MB each | Custom |
+
+Pro and above include automated database backups. Team and above include connection pooling.
+
+## Connect your app
+
+Deployed server apps get these environment variables automatically:
+
+| Variable | Engine |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL |
+| `MONGODB_URI` | MongoDB |
+| `REDIS_URL` | Redis |
+
+Read them in your code instead of hardcoding credentials:
+
+<Tabs items={['Node.js', 'Python']}>
+<Tab value="Node.js">
+
+```js
+import pg from 'pg';
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const { rows } = await pool.query('SELECT now()');
+```
+
+</Tab>
+<Tab value="Python">
+
+```python
+import os
+import psycopg
+
+with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+    print(conn.execute("SELECT now()").fetchone())
+```
+
+</Tab>
+</Tabs>
+
+## Query from the IDE
+
+The database view shows credentials, size and limits next to your code. Write a query and press **Ctrl+Enter** to run it. Redis databases have their own tab for keys and commands.

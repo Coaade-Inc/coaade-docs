@@ -1,0 +1,88 @@
+---
+title: Team licenses
+description: List team seats, preview the cost of a seat, invite members, remove seats and leave a team.
+---
+
+Team seats are available on the **Team** and **Enterprise** plans. The account that pays is the **owner**; everyone else is a **member**.
+
+## List seats
+
+<Endpoint method="GET" path="/v1/licenses" auth="bearer">
+  The team roster, from the owner's or a member's point of view.
+</Endpoint>
+
+```json title="Response 200 (owner)"
+{
+  "isMember": false,
+  "teamId": "team_…",
+  "planId": "team",
+  "tier": "team",
+  "canManageSeats": true,
+  "used": 2,
+  "limit": 200,
+  "seats": [
+    { "id": "owner", "email": "ada@example.com", "name": "Ada", "avatarUrl": null, "status": "active", "role": "owner", "isSelf": true, "createdAt": "…" },
+    { "id": "5f0a…", "email": "grace@example.com", "name": "grace", "avatarUrl": null, "status": "invited", "role": "member", "isSelf": false, "createdAt": "…" }
+  ]
+}
+```
+
+A member gets `"isMember": true`, `"canManageSeats": false`, and `ownerEmail` and `ownerName`. `used` counts the owner.
+
+## Preview a seat's cost
+
+<Endpoint method="GET" path="/v1/licenses/seat-preview" auth="bearer">
+  What adding one more seat costs now.
+</Endpoint>
+
+```json title="Response 200"
+{ "available": true, "netCents": 1666, "currency": "usd", "perSeatCents": 2499 }
+```
+
+`netCents` is the prorated amount charged now; `perSeatCents` is the price each period after that. `{ "available": false }` means no preview could be made.
+
+## Invite a member
+
+<Endpoint method="POST" path="/v1/licenses" auth="bearer">
+  Add a seat and email an invitation.
+</Endpoint>
+
+```json title="Request"
+{ "email": "grace@example.com" }
+```
+
+```json title="Response 201"
+{ "id": "5f0a…", "email": "grace@example.com", "status": "invited", "createdAt": "2026-11-11T09:30:00.000Z" }
+```
+
+If the person doesn't have an account yet, the seat activates when they sign up with that email.
+
+Errors:
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| 403 | `UPGRADE_REQUIRED` | The plan doesn't include team seats |
+| 403 | `SEAT_LIMIT_REACHED` | No seats left on the plan |
+| 409 | `ALREADY_INVITED` | That email already has a seat or invitation |
+| 422 | `OWNER_SEAT` | That's the owner's own email |
+| 422 | `VALIDATION_ERROR` | Invalid email |
+
+## Remove a seat
+
+<Endpoint method="DELETE" path="/v1/licenses/{id}" auth="bearer">
+  Remove a member or cancel an invitation. Owner only.
+</Endpoint>
+
+Errors: `404 SEAT_NOT_FOUND`.
+
+## Leave a team
+
+<Endpoint method="POST" path="/v1/licenses/leave" auth="bearer">
+  Leave the team you're a member of.
+</Endpoint>
+
+```json title="Response 200"
+{ "left": true }
+```
+
+Errors: `404 NOT_A_MEMBER`.

@@ -1,0 +1,93 @@
+---
+title: Deploy
+description: Put static sites and server apps on the internet in one click, with environment variables, build logs, auto-sleep and custom domains with SSL.
+---
+
+## Deploy your project
+
+Click **Deploy** in the IDE, or type `/deploy` in AI Chat.
+
+- **Static sites and React/Vite apps** build and go live at `your-name.coaade.app` with HTTPS. Available on every plan.
+- **Server apps** such as Express, Fastify and Flask run on **Pro, Team and Enterprise**.
+
+Click **Deploy** again to publish an update. You choose the `*.coaade.app` subdomain your project lives at.
+
+## Build logs
+
+Every deploy's output is kept in one place. When a build fails, Coaade Code can read the log and fix it.
+
+## Environment variables
+
+Set your deployed app's environment variables from the Deploy dialog. Your project's [databases](/docs/cloud-ide/databases) are added for you as `DATABASE_URL`, `MONGODB_URI` and `REDIS_URL`.
+
+## Auto-sleep and wake
+
+Idle server apps sleep and wake on the next visit:
+
+| Plan | Sleeps after |
+| --- | --- |
+| Pro | 30 minutes idle |
+| Team | 2 hours idle |
+| Enterprise | Never, or as agreed |
+
+## Stop a deployment
+
+Take a deployed app offline at any time from the Deploy dialog.
+
+## Limits
+
+| | Free | Pro | Team |
+| --- | --- | --- | --- |
+| Server apps | — | ✓ | ✓ |
+| RAM per server app | — | 1 GB | 2 GB |
+| Build minutes per month | 100 | 2,000 | 10,000 |
+| Concurrent builds | 1 | 2 | 5 |
+| Requests per month (server apps) | — | 500,000 | 5,000,000 |
+| Bandwidth per month | 100 GB | 1 TB | 5 TB |
+| Auto-scaling and priority builds | — | — | ✓ |
+
+## Custom domains
+
+Custom domains with automatic SSL are available on **Pro, Team and Enterprise**.
+
+<Steps>
+<Step>
+
+### Add the domain
+
+Open **Custom domains** for the project and enter your domain, for example `app.example.com` or `example.com`.
+
+</Step>
+<Step>
+
+### Prove you own it
+
+Add the TXT record the IDE shows at your DNS provider:
+
+| Type | Name | Value |
+| --- | --- | --- |
+| TXT | `_coaade-challenge.app.example.com` | `coaade-verify=<your token>` |
+
+</Step>
+<Step>
+
+### Point it at your project
+
+- **Subdomain** (such as `app.example.com` or `www.example.com`): add a `CNAME` to `<your-project>.coaade.app`.
+- **Root domain** (such as `example.com`): root domains can't have a CNAME. Use your provider's `ALIAS`, `ANAME` or CNAME flattening, or the `A` records the IDE lists. Add one of these, not both.
+
+The IDE shows the exact records for your domain, including what to type in your provider's **Host** or **Name** field.
+
+</Step>
+<Step>
+
+### Verify
+
+Click **Verify**. Once the records are found, SSL is issued automatically and the domain goes live.
+
+</Step>
+</Steps>
+
+<Callout type="warn">
+  If your plan ends, custom domains are disconnected. The site warns you before you downgrade.
+</Callout>

@@ -1,0 +1,20 @@
+{
+  "title": "Desktop App",
+  "description": "Coaade Manager for macOS, Windows and Linux",
+  "icon": "Layers",
+  "root": true,
+  "pages": [
+    "---Overview---",
+    "index",
+    "installation",
+    "---Using the app---",
+    "models",
+    "chat",
+    "extensions",
+    "system-check",
+    "keys-and-licenses",
+    "settings-and-updates",
+    "---For developers---",
+    "local-api"
+  ]
+}

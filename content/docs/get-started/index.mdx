@@ -1,0 +1,51 @@
+---
+title: Introduction
+description: What Coaade is, the problems it solves and how these docs are organized.
+---
+
+Coaade Inc. builds **specialized, local-first AI**. Instead of one giant general model in a data center, Coaade makes compact, domain-expert models that run on your own hardware, starting with AI for software engineering. Around those models sit the tools you use every day: a browser IDE, a desktop app, a terminal agent and an inference engine.
+
+## The four principles
+
+Coaade products are designed around four principles, sometimes written **FPCS**:
+
+| Principle | What it means in practice |
+| --- | --- |
+| **Freedom** | No token limits on local inference. Your models keep working without a subscription check on every message. |
+| **Privacy** | Local models run on your machine, so your code and prompts stay there. Cloud features use scoped, short-lived credentials. |
+| **Cost** | Fixed plans and free local inference instead of per-token billing. |
+| **Speed** | Small, specialized models answer fast on ordinary laptops. |
+
+## The products
+
+<Cards>
+  <Card title="Coaade Cloud IDE" href="/docs/cloud-ide">
+    Build, run and ship apps from a browser tab, with Coaade Code 2.0 as your AI engineer.
+  </Card>
+  <Card title="Coaade Desktop App" href="/docs/desktop-app">
+    Install and manage local models, chat offline, and get the CLI on your PATH.
+  </Card>
+  <Card title="Coaade CLI" href="/docs/cli">
+    An agent in your terminal that reads, edits and tests your code with your approval.
+  </Card>
+  <Card title="StrataFlow" href="/docs/strataflow">
+    The engine that runs Mixture-of-Experts models bigger than your RAM.
+  </Card>
+</Cards>
+
+Read [How the products fit together](/docs/get-started/products) for the full map.
+
+## How these docs are organized
+
+- **Get Started**: accounts, plans, privacy and the quickstart.
+- **Cloud IDE**: every feature of `ide.coaade.com`, from the editor to Copilot CTO and deployments.
+- **Desktop App**: Coaade Manager, local models and its local HTTP API.
+- **CLI**: installation, commands, permissions, MCP, plugins and the full flag reference.
+- **StrataFlow**: concepts, building from source, the CLI tools and the C API.
+- **Models**: Coaade Code and Coaade Mind.
+- **API Reference**: the Coaade Cloud API at `api.coaade.com`.
+
+<Callout title="Docs for AI assistants">
+  Every page is available as Markdown. Use **Copy Markdown** at the top of a page, or point your assistant at
+  [`/llms.txt`](/llms.txt) for an index and [`/llms-full.txt`](/llms-full.txt) for the full text.
+</Callout>

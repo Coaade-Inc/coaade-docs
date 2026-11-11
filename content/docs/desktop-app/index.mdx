@@ -1,0 +1,43 @@
+---
+title: Desktop App overview
+description: Coaade Manager is the desktop hub for local models, offline chat, extensions, your subscription, API keys and team licenses, and it bundles the CLI.
+---
+
+The Coaade Desktop App, called **Coaade Manager**, runs on macOS, Windows and Linux. It installs and runs Coaade's models on your own hardware, so chat works offline and your code stays on your machine.
+
+## What it does
+
+| Page | What you do there |
+| --- | --- |
+| **Chat** | Chat with a local model, with history and model selection. This is the default page. |
+| **Models** | Browse, install, update and uninstall models, with live progress. |
+| **Extensions** | Add skill packs for a model, with version compatibility checks. |
+| **Subscription** | See your plan and usage, and change plans. |
+| **API Keys** | Create and revoke keys for the local API and integrations. |
+| **Licenses** | Manage Team seats. |
+| **System Check** | Check your hardware and see which models it can run. |
+| **Updates** | Check for, download and install app updates. |
+| **Settings** | Runtime, updates, startup and notification preferences. |
+| **Account** | Profile, password and account deletion. |
+
+## It runs in the background
+
+Coaade Manager keeps a menu-bar (macOS) or system-tray icon with **Open Coaade Manager** and **Quit Coaade**. Closing the window leaves the app running, so the CLI and the VS Code extension can keep using it. On macOS the app then leaves the Dock and app switcher; opening it from the tray brings it back. Choose **Quit Coaade** to stop it completely.
+
+## The CLI comes with it
+
+A Manager build includes the matching [Coaade CLI](/docs/cli). On first launch, Manager installs it into `~/.coaade/bin` and adds that folder to your shell's `PATH`. The CLI and Manager share one account session.
+
+## Where it keeps data
+
+| Path | Contents |
+| --- | --- |
+| `~/.coaade/coaade.db` | Your account session, settings, cached plan and license, and usage. Shared with the CLI. |
+| `~/.coaade/bin` | The installed `coaade` CLI |
+
+## Next
+
+<Cards>
+  <Card title="Install the Desktop App" href="/docs/desktop-app/installation" />
+  <Card title="Add your first model" href="/docs/desktop-app/models" />
+</Cards>

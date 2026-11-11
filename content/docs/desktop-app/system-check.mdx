@@ -1,0 +1,23 @@
+---
+title: System Check
+description: Run hardware diagnostics and see which Coaade models your machine can run.
+---
+
+**System Check** inspects your hardware and compares it with what each model needs.
+
+## What it checks
+
+| Check | Why it matters |
+| --- | --- |
+| **CPU cores** | More cores means faster inference on CPU. |
+| **Memory** | Models need enough RAM for their working set. |
+| **GPU and VRAM** | Some models need a GPU; others run faster with one. |
+| **Available disk** | Models are downloaded to your disk. |
+
+## Reading the results
+
+- **All Checks Passed**: your machine meets every requirement.
+- **Some Checks Failed**: one or more components fall short. **Component Results** shows which.
+- **Model Compatibility** lists every model and whether it runs on your hardware. Incompatible models say why, such as **GPU Required**.
+
+If a model you want is incompatible, look at [StrataFlow](/docs/strataflow): it runs Mixture-of-Experts models in far less RAM than their size.

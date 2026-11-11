@@ -1,0 +1,68 @@
+---
+title: Account
+description: Read, update and delete the signed-in Coaade account.
+---
+
+## Get the account
+
+<Endpoint method="GET" path="/v1/account" auth="bearer">
+  The signed-in user's profile.
+</Endpoint>
+
+```bash
+curl https://api.coaade.com/v1/account -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+```json title="Response 200"
+{
+  "id": "4b1c…",
+  "email": "ada@example.com",
+  "displayName": "Ada",
+  "avatarUrl": null,
+  "phone": null,
+  "emailVerified": true,
+  "phoneVerified": false,
+  "createdAt": "2026-10-02T14:21:07.000Z",
+  "phoneRequired": false
+}
+```
+
+`phoneRequired` says whether apps should still ask this user to verify a phone number.
+
+## Update the account
+
+<Endpoint method="PUT" path="/v1/account" auth="bearer">
+  Change the display name or avatar.
+</Endpoint>
+
+<TypeTable
+  type={{
+    displayName: { type: 'string', description: 'The name shown in Coaade apps.' },
+    avatarUrl: { type: 'string', description: 'URL of the profile picture.' },
+  }}
+/>
+
+```bash
+curl -X PUT https://api.coaade.com/v1/account \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{ "displayName": "Ada Lovelace" }'
+```
+
+```json title="Response 200"
+{ "id": "4b1c…", "email": "ada@example.com", "displayName": "Ada Lovelace", "avatarUrl": null }
+```
+
+## Delete the account
+
+<Endpoint method="DELETE" path="/v1/account" auth="bearer">
+  Delete the signed-in account and email a confirmation.
+</Endpoint>
+
+```json title="Response 200"
+{ "success": true }
+```
+
+<Callout type="warn">
+  Cancel any paid subscription with [`POST /v1/subscription/cancel`](/docs/api/subscriptions#cancel) before deleting
+  an account.
+</Callout>

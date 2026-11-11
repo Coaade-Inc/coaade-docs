@@ -1,0 +1,196 @@
+---
+title: Authentication
+description: Sign up, verify email, sign in, refresh tokens and reset passwords with the Coaade Cloud API.
+---
+
+## The flow
+
+1. **Sign up** with `POST /v1/auth/sign-up`. Coaade emails a verification code.
+2. **Verify** the email with `POST /v1/auth/verify-email`.
+3. **Sign in** with `POST /v1/auth/sign-in` to get an access token and a refresh token.
+4. Send `Authorization: Bearer <access>` on each request.
+5. **Refresh** with `POST /v1/auth/refresh` when the access token expires (after 15 minutes).
+
+## Check a password
+
+<Endpoint method="POST" path="/v1/auth/password-check" auth="none">
+  Check a password against the rules as the user types. Rate-limited to 60 requests per minute.
+</Endpoint>
+
+```json title="Request"
+{ "password": "correct-Horse-7!", "email": "ada@example.com" }
+```
+
+```json title="Response 200"
+{
+  "ok": true,
+  "checks": [
+    { "id": "length", "label": "At least 10 characters", "ok": true },
+    { "id": "lower", "label": "A lowercase letter", "ok": true },
+    { "id": "upper", "label": "An uppercase letter", "ok": true },
+    { "id": "number", "label": "A number", "ok": true },
+    { "id": "symbol", "label": "A symbol, like ! @ # ?", "ok": true },
+    { "id": "common", "label": "Not a common password, a sequence or your email name", "ok": true }
+  ]
+}
+```
+
+The server checks the password again on sign-up and reset.
+
+## Sign up
+
+<Endpoint method="POST" path="/v1/auth/sign-up" auth="none">
+  Create an account on the Free plan and email a verification code.
+</Endpoint>
+
+<TypeTable
+  type={{
+    email: { type: 'string', description: 'A valid email address.', required: true },
+    password: { type: 'string', description: 'Must pass the password rules. Up to 200 characters.', required: true },
+    displayName: { type: 'string', description: '1 to 100 characters.' },
+  }}
+/>
+
+```bash
+curl -X POST https://api.coaade.com/v1/auth/sign-up \
+  -H "Content-Type: application/json" \
+  -d '{ "email": "ada@example.com", "password": "correct-Horse-7!", "displayName": "Ada" }'
+```
+
+```json title="Response 201"
+{
+  "user": { "id": "4b1c…", "email": "ada@example.com", "displayName": "Ada" },
+  "tokens": { "access": "eyJ…", "refresh": "eyJ…", "expiresIn": 900 },
+  "requiresVerification": true
+}
+```
+
+Errors: `422 VALIDATION_ERROR`, `422 WEAK_PASSWORD`, `409 EMAIL_EXISTS`.
+
+## Verify email
+
+<Endpoint method="POST" path="/v1/auth/verify-email" auth="none">
+  Confirm the code from the verification email.
+</Endpoint>
+
+```json title="Request"
+{ "email": "ada@example.com", "code": "123456" }
+```
+
+```json title="Response 200"
+{ "success": true, "message": "Email verified successfully" }
+```
+
+Errors: `422 VALIDATION_ERROR`, `400 INVALID_CODE`.
+
+## Resend the verification code
+
+<Endpoint method="POST" path="/v1/auth/resend-code" auth="none">
+  Send a new verification code.
+</Endpoint>
+
+```json title="Request"
+{ "email": "ada@example.com" }
+```
+
+```json title="Response 200"
+{ "message": "Verification code sent" }
+```
+
+If no account exists, the response is still `200` (`"If the account exists, a new code has been sent."`), so the endpoint doesn't reveal which emails are registered. Returns `400 ALREADY_VERIFIED` for a verified email.
+
+## Sign in
+
+<Endpoint method="POST" path="/v1/auth/sign-in" auth="none">
+  Exchange email and password for tokens.
+</Endpoint>
+
+<TypeTable
+  type={{
+    email: { type: 'string', description: 'The account email.', required: true },
+    password: { type: 'string', description: 'The account password.', required: true },
+    deviceId: { type: 'string', description: 'A stable ID for this device, used for licenses and refresh.' },
+    platform: { type: 'string', description: 'For example "macos", "windows", "linux" or "web".' },
+    appVersion: { type: 'string', description: 'Your app\'s version.' },
+  }}
+/>
+
+```bash
+curl -X POST https://api.coaade.com/v1/auth/sign-in \
+  -H "Content-Type: application/json" \
+  -d '{ "email": "ada@example.com", "password": "correct-Horse-7!", "deviceId": "laptop-1" }'
+```
+
+```json title="Response 200"
+{
+  "user": { "id": "4b1c…", "email": "ada@example.com", "displayName": "Ada", "phone": null },
+  "tokens": { "access": "eyJ…", "refresh": "eyJ…", "expiresIn": 900 },
+  "subscription": { "planId": "pro", "status": "active", "currentPeriodEnd": "2026-12-11T00:00:00.000Z" },
+  "license": "…",
+  "phoneVerified": false
+}
+```
+
+`subscription` is `null` for an account without one. `license` is a signed license for offline apps such as the Desktop App.
+
+Errors:
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| 401 | `INVALID_CREDENTIALS` | Wrong email or password. The message is the same either way. |
+| 403 | `EMAIL_NOT_VERIFIED` | The email isn't verified. A new code has been sent. |
+| 422 | `VALIDATION_ERROR` | A field is missing |
+
+## Refresh tokens
+
+<Endpoint method="POST" path="/v1/auth/refresh" auth="none">
+  Exchange a refresh token for a new token pair.
+</Endpoint>
+
+```json title="Request"
+{ "refreshToken": "eyJ…", "deviceId": "laptop-1" }
+```
+
+```json title="Response 200"
+{ "tokens": { "access": "eyJ…", "refresh": "eyJ…", "expiresIn": 900 } }
+```
+
+Store the **new** refresh token; it replaces the old one.
+
+Errors: `401 TOKEN_EXPIRED`, `401 TOKEN_REVOKED`, `401 USER_NOT_FOUND`.
+
+## Forgot password
+
+<Endpoint method="POST" path="/v1/auth/forgot-password" auth="none">
+  Email a reset code if the account exists.
+</Endpoint>
+
+```json title="Request"
+{ "email": "ada@example.com" }
+```
+
+Always returns `202 Accepted`, whether or not the account exists.
+
+## Reset password
+
+<Endpoint method="POST" path="/v1/auth/reset-password" auth="none">
+  Set a new password with the reset code.
+</Endpoint>
+
+```json title="Request"
+{ "email": "ada@example.com", "code": "123456", "newPassword": "new-Horse-8!stable" }
+```
+
+```json title="Response 200"
+{ "success": true, "message": "Password updated. Please sign in." }
+```
+
+A reset **revokes every refresh token** for the account, signing it out on all devices.
+
+Errors: `422 VALIDATION_ERROR`, `422 WEAK_PASSWORD`, `400 INVALID_CODE`, `404 USER_NOT_FOUND`.
+
+## Storing tokens safely
+
+- Keep refresh tokens out of `localStorage` in web apps where you can; prefer secure, HTTP-only cookies set by your backend.
+- On desktop, store them in the OS keychain or a file only the user can read.
+- Never log tokens or put them in URLs.

@@ -1,0 +1,50 @@
+---
+title: Accounts
+description: Sign up, verify your email, choose a strong password, and manage or delete your Coaade account.
+---
+
+One Coaade account signs you in to coaade.com, the Cloud IDE, the Desktop App and the CLI.
+
+## Sign up
+
+Create an account at [coaade.com/signup](https://www.coaade.com/signup), in the Desktop App, or through the [API](/docs/api/authentication#sign-up). Every new account starts on the **Free** plan.
+
+After you sign up, Coaade emails you a verification code. Enter it to verify your email. **You can't sign in until your email is verified.** If the code doesn't arrive, request a new one from the sign-in screen.
+
+## Password rules
+
+The same rules apply everywhere you set a password: sign-up, password reset and project invitations. A password must have:
+
+- At least **10** characters (and at most 200)
+- A lowercase letter
+- An uppercase letter
+- A number
+- A symbol, like `! @ # ?`
+- Not be a common password, a sequence (such as `12345678` or `qwerty`) or contain the name part of your email
+
+Look-alike substitutions don't get around the common-password check: `P@ssw0rd2026!` is treated as `password`.
+
+## Reset a forgotten password
+
+1. Choose **Forgot password** on the sign-in screen and enter your email.
+2. If an account exists, Coaade emails you a reset code. For privacy, the screen looks the same whether or not the account exists.
+3. Enter the code and your new password.
+
+## Sessions and devices
+
+When you sign in, Coaade issues a short-lived **access token** (15 minutes) and a longer-lived **refresh token** (30 days). Apps refresh the access token automatically, so you stay signed in while you use them.
+
+On your computer, the Desktop App and the CLI share one session. Signing in to either signs in both, and `coaade logout` (or signing out in the app) signs both out.
+
+## Update your profile
+
+Change your display name and avatar from your account page on coaade.com or in the Desktop App under **Account**.
+
+## Delete your account
+
+You can delete your account from the account page in the Desktop App or console. Coaade confirms the deletion by email. Cancel any paid subscription first so you aren't billed again; see [Plans and limits](/docs/get-started/plans-and-limits#cancel-or-change-plans).
+
+<Callout type="warn">
+  Deleting your account signs you out everywhere. Download anything you want to keep, such as your Cloud IDE
+  projects (**Download Project as ZIP**), before you delete it.
+</Callout>

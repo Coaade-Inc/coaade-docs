@@ -1,0 +1,45 @@
+---
+title: Troubleshooting
+description: Fix common CLI problems with sign-in, provider keys, Manager connectivity, permissions and the clipboard.
+---
+
+Start with:
+
+```bash
+coaade doctor
+```
+
+It checks your session, provider key and Manager connection without making a billed model request.
+
+<Accordions type="multiple">
+  <Accordion title="Missing AWS_BEARER_TOKEN_BEDROCK">
+    Run `coaade auth bedrock`, or `export AWS_BEARER_TOKEN_BEDROCK=...` in your shell. Only Bedrock API keys are supported, not access-key/secret pairs.
+  </Accordion>
+  <Accordion title="Missing COAADE_MANAGER_API_KEY">
+    You're using the `manager` provider. Create a key on Manager's **API Keys** page, then run `coaade auth manager` or export `COAADE_MANAGER_API_KEY`.
+  </Accordion>
+  <Accordion title="coaade login waits forever">
+    Finish signing in in the Coaade Manager window. If you just signed up, verify your email first. If Manager isn't installed, install the [Desktop App](/docs/desktop-app/installation).
+  </Accordion>
+  <Accordion title="The manager provider can't connect">
+    Make sure Coaade Manager is running (check the tray icon) and the runtime is started: `coaade runtime start`. `manager_url` must be a loopback address such as `http://127.0.0.1:11434`.
+  </Accordion>
+  <Accordion title="Invalid AWS region, or the model isn't found">
+    Pass a valid region with `--region`, and a model or inference profile that exists in that region with `--model`.
+  </Accordion>
+  <Accordion title="Edits or commands are denied in scripts">
+    Non-interactive runs can't ask for approval. Add `--yes` for edits and `--allow-shell` for commands, or add `allow` rules. Ask and deny rules still apply.
+  </Accordion>
+  <Accordion title="My local allow rules don't work">
+    A checked-out or edited `settings.local.json` doesn't grant access until you approve it. Run `/permissions trust`.
+  </Accordion>
+  <Accordion title="Copy doesn't work on Linux">
+    Install `wl-copy` (Wayland) or `xclip` (X11).
+  </Accordion>
+  <Accordion title="I can't resume a conversation">
+    Sessions are tied to the account, provider and folder they started in. Sign in to the same account, use the same `--provider` and run from the same folder. Very old sessions without an account owner can't be resumed.
+  </Accordion>
+  <Accordion title="The agent says a file is too large or blocked">
+    File tools skip binaries, files over 256 KB, symlinks, hard links and credential paths. Attach the relevant part with `--file` and `--lines`.
+  </Accordion>
+</Accordions>

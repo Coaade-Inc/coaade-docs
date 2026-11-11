@@ -1,0 +1,63 @@
+---
+title: Project setup
+description: Create COAADE.md and .coaade settings with /init, and give the agent your project's conventions and commands.
+---
+
+Run `/init` in interactive chat, from the project you want to configure. It creates:
+
+<Files>
+  <File name="COAADE.md" />
+  <Folder name=".coaade" defaultOpen>
+    <File name="settings.json" />
+    <File name="settings.local.json" />
+    <File name=".gitignore" />
+  </Folder>
+</Files>
+
+Running `/init` again keeps your existing instructions and settings. It doesn't call the model or run any commands.
+
+## COAADE.md
+
+`COAADE.md` holds instructions the agent reads on every prompt, alongside `AGENTS.md` if you have one. The template starts with working conventions and the package or Rust commands it recognized. Add:
+
+- How the code is organized
+- Coding standards
+- How to build, test and lint
+- Anything the agent should never do
+
+```md title="COAADE.md"
+# Project instructions
+
+## Commands
+- Install: `pnpm install`
+- Test: `pnpm test`
+- Lint: `pnpm lint`
+
+## Conventions
+- TypeScript strict mode; no `any`.
+- UI components live in `src/components`, one per file.
+- Run the tests after every change.
+```
+
+## Settings files
+
+| File | Commit it? | Holds |
+| --- | --- | --- |
+| `.coaade/settings.json` | Yes | Shared restrictions for everyone on the project |
+| `.coaade/settings.local.json` | No (ignored by `.coaade/.gitignore`) | Your personal choices |
+
+Both use the same format; omitted fields use defaults:
+
+```json title=".coaade/settings.json"
+{
+  "allow": [],
+  "ask": [],
+  "deny": [],
+  "sandbox": false,
+  "auto_memory": true
+}
+```
+
+Shared settings can only **tighten** things: add ask or deny rules, turn on the sandbox or turn off automatic memory. Their `allow` list never grants access. See [Permissions](/docs/cli/permissions) for how local grants are approved.
+
+Neither file contains login credentials.

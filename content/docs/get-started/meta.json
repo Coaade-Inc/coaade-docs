@@ -1,0 +1,19 @@
+{
+  "title": "Get Started",
+  "description": "Accounts, plans and the basics",
+  "icon": "Rocket",
+  "root": true,
+  "pages": [
+    "---Introduction---",
+    "index",
+    "products",
+    "quickstart",
+    "---Your account---",
+    "account",
+    "plans-and-limits",
+    "---Trust---",
+    "privacy-and-security",
+    "faq",
+    "support"
+  ]
+}

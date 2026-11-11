@@ -1,0 +1,78 @@
+---
+title: Copilot CTO
+description: An AI CTO and product designer for each project, with scheduled reviews, health checks and proposals that act only when you approve them.
+---
+
+Copilot CTO keeps watch over a project's code and its live app. It proposes what to do next, with its reasons, and only acts when you say yes. It's available on **Pro, Team and Enterprise**.
+
+## Set it up
+
+<Steps>
+<Step>
+
+### Open the Copilot CTO tab
+
+Open a project and choose **Copilot CTO** in the right panel. Turn it on for the project.
+
+</Step>
+<Step>
+
+### Tell it about your product
+
+Describe what you're building, who it's for and what you want next. This brief is saved to [Project memory](/docs/cloud-ide/memory), so AI Chat reads it too.
+
+</Step>
+<Step>
+
+### Choose capabilities and a schedule
+
+Turn each capability on or off (see below) and set when reviews run and how you want to be emailed.
+
+</Step>
+</Steps>
+
+## Capabilities
+
+You can switch each of these on or off per project.
+
+| Capability | What it does |
+| --- | --- |
+| **Code review** | Reviews the code and proposes improvements, performance and maintenance work. |
+| **Bug fixing** | Looks for bugs and proposes fixes. |
+| **New feature ideas** | Proposes features, with who they're for and why. |
+| **Market & competitor research** | Researches the market, revenue potential and competitors for feature ideas. |
+| **Architecture planning** | Proposes structural changes as the app grows, with risks and a rollback plan. |
+| **Security review** | Scans for security issues and proposes fixes. Serious issues are emailed right away. |
+| **Deployed-app health checks** | Checks that your deployed app answers, and tells you when it goes down or comes back. |
+| **Email me** | Emails proposals, reports and alerts, right away or as one daily summary. |
+| **Start AI Chat tasks** | Carries out approved proposals in AI Chat, on a separate `cto/` branch. |
+| **Merge approved branches** | Lets you press **Merge** so Copilot CTO merges a finished branch into yours. |
+
+## Reviews and health checks
+
+- **Reviews** run once a day by default. Schedule up to **4 a day** on Pro and Team, or **6** on Enterprise. Each review runs the project's build and tests and reports what it found.
+- **Health checks** run every hour by default, and as often as every 15 minutes or as rarely as every 6 hours. They don't use AI, so they don't count against your AI allowance.
+
+## Proposals and approval
+
+Every proposal explains why, what changes, the plan and the risks. Feature proposals include target customers, market size, revenue potential and a competitor report.
+
+You decide what needs approval: every proposal, or only those that affect your product or company.
+
+When you approve one:
+
+1. AI Chat does the work on a new `cto/` branch.
+2. You review the diff.
+3. You merge it yourself, or press **Merge** to let Copilot CTO merge it.
+
+## Chat with it
+
+You can talk to Copilot CTO and give it commands, such as "run a review" or "fix the login bug".
+
+## Reports, activity and emails
+
+Every review, health check and action is listed in the tab. Important items are emailed, at most **10 emails a day per project**, or as one daily summary. You're always emailed right away when your app is down or there's a serious security issue.
+
+## Usage
+
+Copilot CTO runs on Coaade Code 2.0, which has no AI limits. Its usage is still recorded on your [Usage](/docs/cloud-ide/usage) page. Health checks don't use AI at all.

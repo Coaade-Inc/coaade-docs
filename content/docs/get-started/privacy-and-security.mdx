@@ -1,0 +1,46 @@
+---
+title: Privacy and security
+description: Where your code and data go in each Coaade product, and the safeguards built into each one.
+---
+
+Coaade products split into two groups: **local** products that run on your hardware, and **cloud** products that run on Coaade Cloud. This page explains what leaves your machine in each case.
+
+## Where your data goes
+
+| Product | Where your code is processed | Notes |
+| --- | --- | --- |
+| Desktop App with a local model | Your computer | Chat runs through the local Coaade engine. Prompts and code stay on your machine. |
+| StrataFlow | Your computer | No network access is needed to run a model. The repository ships no model weights. |
+| CLI, `manager` provider | Your computer | Requests go to the Desktop App's loopback API on `127.0.0.1`. |
+| CLI, `bedrock` provider | Amazon Bedrock | Selected prompts, source files and tool results are sent to AWS Bedrock in the region you configure. The CLI always shows which provider is active. |
+| Cloud IDE | Coaade Cloud | Your project, terminal and AI chat run on Coaade Cloud. |
+
+## Account security
+
+- Passwords must pass a strength check (length, character classes, no common passwords). See [password rules](/docs/get-started/account#password-rules).
+- Passwords are stored as hashes, never in plain text.
+- Access tokens expire after 15 minutes; refresh tokens after 30 days.
+- API keys (`coaade_sk_…`) are stored only as SHA-256 hashes. The full key is shown once, when you create it.
+- The Cloud API is rate-limited to 100 requests per minute per signed-in user (or per IP address for anonymous calls).
+
+## Cloud IDE safeguards
+
+- **GitHub access** goes through the Coaade GitHub App. You choose which repositories it can use, and every push and pull uses a short-lived token for that one repository, revoked right after. No GitHub password or token is stored in your workspace.
+- **AI changes are reviewable.** Without autonomous mode, you approve each change before it's made. Every AI change can be undone with one click.
+- **Copilot CTO never acts alone.** Its proposals need your approval, and approved work happens on a separate `cto/` branch.
+- **Sharing is role-based.** Viewers of a shared project can read and ask the AI, but never change files.
+- **Code quality scans** flag hardcoded secrets in your project.
+
+## CLI safeguards
+
+- Edits show a diff and need approval; shell commands need separate approval. Plan mode is read-only.
+- File tools refuse path traversal, symlinks, hard links, common credential paths, binary files and files over 256 KB.
+- Provider credentials are removed from the environment of commands the agent runs.
+- On macOS, `/sandbox on` blocks network access and writes outside the project for shell commands and hooks.
+- Repository files can't turn on hooks or MCP servers. You configure them explicitly.
+
+See [Permissions and sandbox](/docs/cli/permissions) for details.
+
+## Reporting a security issue
+
+Email [contact@coaade.com](mailto:contact@coaade.com) with "Security" in the subject. Please don't open a public issue for vulnerabilities.

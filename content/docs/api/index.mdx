@@ -1,0 +1,79 @@
+---
+title: API overview
+description: Base URL, authentication, request format, rate limits and CORS for the Coaade Cloud API.
+---
+
+The Coaade Cloud API is the REST API behind coaade.com, the Cloud IDE, the Desktop App and the CLI. Use it to sign users in, read and change their plan, manage API keys and team seats, and read usage.
+
+## Base URL
+
+```text
+https://api.coaade.com
+```
+
+All endpoints on these pages are under `/v1`. Always use HTTPS.
+
+## Authentication
+
+Most endpoints need an **access token** in the `Authorization` header:
+
+```bash
+curl https://api.coaade.com/v1/account \
+  -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+Get tokens by [signing in](/docs/api/authentication#sign-in). Access tokens last **15 minutes** (`expiresIn: 900`); use the refresh token to get a new pair. Refresh tokens last **30 days**.
+
+Each endpoint shows what it needs:
+
+<Endpoint method="GET" path="/v1/account" auth="bearer">
+  Needs an access token.
+</Endpoint>
+
+<Endpoint method="GET" path="/v1/plans" auth="none">
+  Public.
+</Endpoint>
+
+## Requests and responses
+
+- Send JSON bodies with `Content-Type: application/json`.
+- Responses are JSON.
+- Timestamps are ISO 8601 strings in UTC.
+- Prices are integers in **cents** (USD).
+- Errors share one format. See [Errors](/docs/api/errors).
+
+## Rate limits
+
+| Caller | Limit |
+| --- | --- |
+| Signed in (valid access token) | 100 requests per minute **per user** |
+| Anonymous, or with an invalid token | 100 requests per minute **per IP address** |
+| `POST /v1/auth/password-check` | 60 requests per minute |
+
+Counting signed-in calls per user means people behind one office or school address don't share a limit. When you go over, the API returns `429 Too Many Requests`; wait and retry with backoff.
+
+## CORS
+
+Browsers can call the API from `https://coaade.com`, `https://*.coaade.com`, `https://coaade.app` and `https://*.coaade.app`, with credentials. For other origins, call the API from your server.
+
+## Health check
+
+```bash
+curl https://api.coaade.com/health
+```
+
+```json
+{ "status": "ok", "timestamp": "2026-11-11T09:30:00.000Z", "version": "0.1.0" }
+```
+
+## Endpoints
+
+| Group | Endpoints |
+| --- | --- |
+| [Authentication](/docs/api/authentication) | Sign up, verify email, sign in, refresh, reset password |
+| [Account](/docs/api/account) | Read, update and delete the signed-in account |
+| [Subscriptions](/docs/api/subscriptions) | Plans, the current subscription, checkout, plan changes, cancellation |
+| [API keys](/docs/api/api-keys) | Create, list, revoke and verify `coaade_sk_` keys |
+| [Usage](/docs/api/usage) | Live quotas and monthly summaries |
+| [Team licenses](/docs/api/team-licenses) | Team seats |
+| [Models and skills](/docs/api/models-and-skills) | Public model and skill-pack registries |

@@ -1,0 +1,96 @@
+---
+title: Plans and limits
+description: Compare Free, Pro, Team and Enterprise, see the exact quotas for each plan, and learn how trials, upgrades and cancellations work.
+---
+
+Coaade has four plans. Every plan includes the Cloud IDE, Coaade Code 2.0 and deploying models on your own devices. Current prices are always on [coaade.com/pricing](https://www.coaade.com/pricing).
+
+## Plans
+
+| | **Free** | **Pro** | **Team** | **Enterprise** |
+| --- | --- | --- | --- | --- |
+| Price (monthly billing) | $0 | $18.99 / month | $24.99 / user / month | Custom |
+| Price (yearly billing) | $0 | $16.99 / month | $22.99 / user / month | Custom |
+| Free trial | — | 7 days | — | — |
+| Members | 1 | 1 | Up to 200 | Unlimited |
+| Projects | 3 | 25 | 100 | Unlimited |
+| Storage per project | 1 GB | 10 GB | 25 GB | Custom |
+| Files per project | 1,000 | Unlimited | Unlimited | Unlimited |
+| Largest single upload | 100 MB | 1 GB | 2 GB | Custom |
+| Deployments | Static sites | Static + server | Static + server, auto-scaling, priority builds | Dedicated infrastructure |
+| Custom domains with SSL | — | ✓ | ✓ | ✓ |
+| Databases | 1 MongoDB (64 MB) | 2 PostgreSQL (1 GB each), 2 MongoDB (1 GB each) | 5 PostgreSQL (4 GB each), 3 MongoDB (2 GB each), 2 Redis (256 MB each) | Custom |
+| Autonomous AI mode | — | ✓ | ✓ | ✓ |
+| Copilot CTO | — | Up to 4 reviews a day | Up to 4 reviews a day | Up to 6 reviews a day |
+| App Test | — | ✓ | ✓ | ✓ |
+| Project memory | 32 KB | 256 KB | 1 MB | 4 MB (adjustable) |
+| API keys | 1 | 1 | 5 | Unlimited |
+| SSO / SAML | — | — | — | ✓ |
+| Support | Community | Priority email | Dedicated support + SLA | Dedicated account manager |
+
+## Daily and monthly quotas
+
+Daily quotas reset at midnight UTC and monthly ones on the 1st of the month (UTC). Your live usage is on the Cloud IDE dashboard and its **Usage** page. See [Usage and quotas](/docs/cloud-ide/usage).
+
+<Callout title="Coaade Code 2.0 has no AI limits">
+  AI Chat, Copilot CTO, memory and scheduled tasks run on Coaade Code 2.0, which is **unlimited on every plan**: no
+  message, request or token caps apply to it. The AI limits below only apply when you choose **another model** in AI
+  Chat, which is available on Pro and above.
+</Callout>
+
+| AI limits for other models | Pro | Team | Enterprise |
+| --- | --- | --- | --- |
+| AI credits per month | 1,000 | 2,000 | Unlimited |
+| AI requests per day | 2,000 | 5,000 | Unlimited |
+| AI tokens per day | 5,000,000 | 20,000,000 | Unlimited |
+
+| Quota | Free | Pro | Team | Enterprise |
+| --- | --- | --- | --- | --- |
+| AI web searches per day | 20 | 200 | 500 | Unlimited |
+| Build minutes per month | 100 | 2,000 | 10,000 | Unlimited |
+| Concurrent builds | 1 | 2 | 5 | Unlimited |
+| Active scheduled tasks | 3 | 20 | 50 | 200 |
+| Bandwidth per month | 100 GB | 1,000 GB | 5,000 GB | Custom |
+
+## Workspace resources
+
+Each project runs in its own cloud workspace. The terminal and dev servers get:
+
+| | Free | Pro | Team | Enterprise |
+| --- | --- | --- | --- | --- |
+| vCPU | 0.5 | 2 | 4 | Up to 16 |
+| RAM | 512 MB | 2 GB | 4 GB | Up to 32 GB |
+| Processes | 30 | 100 | 200 | 1,000 |
+| Command timeout | 30 s | 60 s | 120 s | 300 s |
+| RAM per deployed app | — | 1 GB | 2 GB | Up to 16 GB |
+| Idle server apps sleep after | — | 30 minutes | 2 hours | Never |
+
+Enterprise limits are set per contract; the values above are the defaults.
+
+## Free trial
+
+Pro starts with a **7-day free trial**, one per account. You add a card at checkout but aren't charged until the trial ends. Cancel before then and you pay nothing.
+
+## Upgrades and team seats
+
+- **Upgrading** from a paid plan to another is prorated: you see the cost before you confirm, and the difference is added to your bill right away.
+- **Team** is billed per seat. Invite members from the Desktop App's **Licenses** page; each member signs in with their own Coaade account and gets the plan's benefits. A member on someone else's Team seat sees the plan as read-only.
+- **Enterprise** isn't bought online. [Talk to sales](mailto:company@coaade.com).
+
+## Cancel or change plans
+
+Manage billing from the console on coaade.com or the Desktop App's **Subscription** page. **Payment & Invoices** opens the Stripe billing portal, where you can update your card and download invoices.
+
+When you cancel:
+
+- You keep your plan until the end of the billing period, and can reactivate before then.
+- After that you're on Free. Deployed static sites stay live; **server deployments are stopped** and custom domains are disconnected.
+- Paid plans come with a 30-day money-back guarantee.
+
+## Payment
+
+All major credit cards through Stripe. Enterprise can pay by invoice.
+
+## Commercial use
+
+The Free plan is for personal and non-commercial use. Pro, Team and Enterprise include commercial use. StrataFlow has its own license; see [StrataFlow license](/docs/strataflow/license).

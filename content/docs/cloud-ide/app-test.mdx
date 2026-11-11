@@ -1,0 +1,34 @@
+---
+title: App Test
+description: Describe a goal and an AI tests your deployed app in a real cloud browser, reports bugs and saves a Playwright test.
+---
+
+App Test is an AI that uses your deployed app the way a first-time user would, clicking, typing and navigating, then reports what works and what's broken. It's available on **Pro, Team and Enterprise**.
+
+## Run a test
+
+1. Deploy your app (see [Deploy](/docs/cloud-ide/deploy)).
+2. Open **App Test** and describe what to check in plain words, for example:
+
+   ```text
+   Sign up, add three items to the cart, then log out and back in.
+   The cart should still have three items.
+   ```
+
+3. Start the run. The AI works through it one step at a time.
+
+The run happens in a secure managed browser on Coaade Cloud, not on your machine. Watch every step live, or close the tab and come back later; the run keeps going.
+
+You can also ask Coaade Code in AI Chat to test a flow. It runs App Test for you and reports the result in the conversation.
+
+## What it reports
+
+- Broken links, errors and dead ends
+- Confusing flows
+- Layout problems, at both **desktop and phone** sizes
+
+Each finding comes with clear steps to reproduce and a screenshot.
+
+## Keep it as a Playwright test
+
+Turn any run into a [Playwright](https://playwright.dev) spec. Save it in your project and run it again later, locally or in CI.

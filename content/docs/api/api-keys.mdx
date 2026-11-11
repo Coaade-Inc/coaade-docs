@@ -1,0 +1,96 @@
+---
+title: API keys
+description: Create, list, revoke and verify coaade_sk_ API keys.
+---
+
+API keys look like `coaade_sk_` followed by 40 letters and digits. Coaade stores only a SHA-256 hash, so the full key is returned **once**, when you create it.
+
+| Plan | Active keys |
+| --- | --- |
+| Free, Pro | 1 |
+| Team | 5 |
+| Enterprise | Unlimited |
+
+## List keys
+
+<Endpoint method="GET" path="/v1/api-keys" auth="bearer">
+  Active keys, with their prefix and hash only.
+</Endpoint>
+
+```json title="Response 200"
+{
+  "keys": [
+    {
+      "id": "8d2e…",
+      "name": "Default key",
+      "keyPrefix": "coaade_sk_Ab3x",
+      "keyHash": "9f86d08…",
+      "lastUsedAt": "2026-11-10T18:02:11.000Z",
+      "createdAt": "2026-10-02T14:30:00.000Z"
+    }
+  ],
+  "used": 1,
+  "limit": 1
+}
+```
+
+`limit` is `null` when unlimited.
+
+## Create a key
+
+<Endpoint method="POST" path="/v1/api-keys" auth="bearer">
+  Create a key. The full key is in the response, and only there.
+</Endpoint>
+
+<TypeTable
+  type={{
+    name: { type: 'string', description: '1 to 64 characters.', default: '"Default key"' },
+  }}
+/>
+
+```bash
+curl -X POST https://api.coaade.com/v1/api-keys \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{ "name": "CI" }'
+```
+
+```json title="Response 201"
+{
+  "id": "8d2e…",
+  "name": "CI",
+  "key": "coaade_sk_Ab3x…",
+  "keyPrefix": "coaade_sk_Ab3x",
+  "keyHash": "9f86d08…",
+  "createdAt": "2026-11-11T09:30:00.000Z"
+}
+```
+
+Errors: `422 VALIDATION_ERROR`, `403 KEY_LIMIT_REACHED` (with `limit` and `used`).
+
+## Revoke a key
+
+<Endpoint method="DELETE" path="/v1/api-keys/{id}" auth="bearer">
+  Revoke a key immediately.
+</Endpoint>
+
+```json title="Response 200"
+{ "revoked": true }
+```
+
+Errors: `404 KEY_NOT_FOUND`.
+
+## Verify a key
+
+<Endpoint method="POST" path="/v1/api-keys/verify" auth="none">
+  Check whether a key is valid. Used by model-serving services.
+</Endpoint>
+
+```json title="Request"
+{ "key": "coaade_sk_Ab3x…" }
+```
+
+```json title="Response 200"
+{ "valid": true, "userId": "4b1c…", "keyId": "8d2e…" }
+```
+
+An unknown or revoked key returns `401` with `{ "valid": false }`. A successful check updates the key's `lastUsedAt`.

@@ -1,0 +1,170 @@
+---
+title: Local HTTP API
+description: Call Coaade Manager's loopback API from your own tools to chat with local models, list and switch models, and control the runtime.
+---
+
+While Coaade Manager is running, it serves an HTTP API on your own machine. The CLI and the VS Code extension use it, and so can your scripts and tools. Requests never leave your computer.
+
+## Basics
+
+| | |
+| --- | --- |
+| Base URL | `http://127.0.0.1:11434/v1` |
+| Listens on | Loopback only (`127.0.0.1`). It isn't reachable from other machines. |
+| Authentication | A Coaade API key in `X-Api-Key: <key>` or `Authorization: Bearer <key>` |
+| Format | JSON. `POST /v1/chat` streams Server-Sent Events. |
+
+Create a key on the [API Keys](/docs/desktop-app/keys-and-licenses#api-keys) page. Requests without a valid key are rejected.
+
+```bash
+export COAADE_KEY="coaade_sk_..."
+curl -s http://127.0.0.1:11434/v1/status -H "X-Api-Key: $COAADE_KEY"
+```
+
+## Get status
+
+<Endpoint method="GET" path="/v1/status" auth="api-key">
+  The runtime's state, the active model, your cached plan and usage, and the Manager version.
+</Endpoint>
+
+```json
+{
+  "runtime": { "status": "running", "port": 39281, "activeModelId": "coaade-code", "pid": 41822 },
+  "subscription": { "tier": "pro", "messagesUsed": 120, "messagesLimit": 999999 },
+  "activeModel": "coaade-code",
+  "version": "0.2.0"
+}
+```
+
+## Chat (streaming)
+
+<Endpoint method="POST" path="/v1/chat" auth="api-key">
+  Send a conversation to the active local model and stream the reply as Server-Sent Events.
+</Endpoint>
+
+<TypeTable
+  type={{
+    messages: { type: '{ role: string; content: string }[]', description: 'The conversation. role is "system", "user" or "assistant".', required: true },
+    context: { type: 'object', description: 'Optional project context, added as a system message (see below).' },
+  }}
+/>
+
+`context` accepts:
+
+<TypeTable
+  type={{
+    workingDir: { type: 'string', description: 'The project folder.' },
+    files: { type: '{ path: string; content: string; language?: string }[]', description: 'Files to include.' },
+    gitDiff: { type: 'string', description: 'A diff to include.' },
+    language: { type: 'string', description: 'The main language, e.g. "TypeScript".' },
+    framework: { type: 'string', description: 'The framework, e.g. "Next.js".' },
+    command: { type: 'string', description: 'The command the user ran, if any.' },
+  }}
+/>
+
+```bash
+curl -N http://127.0.0.1:11434/v1/chat \
+  -H "X-Api-Key: $COAADE_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "messages": [{ "role": "user", "content": "Explain what this function does" }],
+    "context": {
+      "language": "Python",
+      "files": [{ "path": "app.py", "content": "def add(a, b):\n    return a + b" }]
+    }
+  }'
+```
+
+Each event's `data` is a JSON object with a `type`:
+
+| `type` | Fields | Meaning |
+| --- | --- | --- |
+| `status` | `message` | Progress, such as "Processing request..." |
+| `token` | `content` | The next piece of the reply. Concatenate them. |
+| `done` | `usage.completionTokens` | The reply is complete. |
+| `error` | `message` | Something failed, for example the runtime isn't running. |
+
+```text
+data: {"type":"status","message":"Processing request..."}
+data: {"type":"token","content":"This "}
+data: {"type":"token","content":"function adds two numbers."}
+data: {"type":"done","usage":{"promptTokens":0,"completionTokens":7}}
+```
+
+Manager adds the instructions of a matching installed [extension](/docs/desktop-app/extensions) automatically.
+
+## Chat with tools
+
+<Endpoint method="POST" path="/v1/chat/tools" auth="api-key">
+  A non-streaming, OpenAI-style chat completion with tool definitions, used by agentic clients such as the CLI.
+</Endpoint>
+
+<TypeTable
+  type={{
+    messages: { type: 'object[]', description: 'OpenAI-style messages, including tool calls and tool results.', required: true },
+    tools: { type: 'object[]', description: 'OpenAI-style function tool definitions.' },
+  }}
+/>
+
+The response is the completion object, with a `choices` array. If the runtime isn't running, the response has an `error` string and an empty `choices` array.
+
+## List models
+
+<Endpoint method="GET" path="/v1/models" auth="api-key">
+  Installed models and which one is active.
+</Endpoint>
+
+```json
+[
+  { "id": "coaade-code", "name": "Coaade Code", "active": true, "sizeBytes": 392167424, "quantization": "Q4_K_M" }
+]
+```
+
+## Switch the active model
+
+<Endpoint method="POST" path="/v1/models/switch" auth="api-key">
+  Make an installed model the active one.
+</Endpoint>
+
+```bash
+curl -s http://127.0.0.1:11434/v1/models/switch \
+  -H "X-Api-Key: $COAADE_KEY" -H "Content-Type: application/json" \
+  -d '{ "modelId": "coaade-code" }'
+```
+
+```json
+{ "success": true, "activeModelId": "coaade-code" }
+```
+
+If the model isn't installed: `{ "success": false, "error": "Model not found" }`.
+
+## Start and stop the runtime
+
+<Endpoint method="POST" path="/v1/runtime/start" auth="api-key">
+  Start the local engine with the active model. Waits up to 30 seconds for it to be ready.
+</Endpoint>
+
+<Endpoint method="POST" path="/v1/runtime/stop" auth="api-key">
+  Stop the local engine.
+</Endpoint>
+
+| Response | Meaning |
+| --- | --- |
+| `{ "status": "running", "pid": 41822, "port": 39281 }` | Started |
+| `{ "status": "stopped", "message": "Runtime stopped" }` | Stopped |
+| `{ "status": "error", "message": "…" }` | It couldn't start, for example it wasn't ready within 30 seconds |
+
+## List extensions
+
+<Endpoint method="GET" path="/v1/skills" auth="api-key">
+  Installed skill packs.
+</Endpoint>
+
+```json
+[{ "id": "react", "name": "React", "keywords": ["react", "jsx", "hooks"], "localPath": "/Users/you/.coaade/skills/react" }]
+```
+
+<Callout>
+  The example IDs, ports and sizes on this page are illustrative. The engine port is chosen by Manager; read it from
+  `GET /v1/status`.
+</Callout>

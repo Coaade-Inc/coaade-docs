@@ -1,0 +1,27 @@
+{
+  "title": "Coaade CLI",
+  "description": "A coding agent for your terminal",
+  "icon": "SquareTerminal",
+  "root": true,
+  "pages": [
+    "---Getting started---",
+    "index",
+    "installation",
+    "authentication",
+    "usage",
+    "---Working with the agent---",
+    "interactive",
+    "modes-and-tools",
+    "project-setup",
+    "permissions",
+    "memory-and-sessions",
+    "---Extending---",
+    "mcp-plugins-hooks",
+    "images-web-and-workers",
+    "vscode",
+    "---Reference---",
+    "configuration",
+    "reference",
+    "troubleshooting"
+  ]
+}

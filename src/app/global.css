@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/*
+  Coaade docs theme.
+  Light mode uses the coaade.com "v2" cream palette; dark mode is a warm near-black.
+  The brand accent is Coaade purple (#7C3AED).
+*/
+
+@theme {
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-brand: #7c3aed;
+  --color-brand-soft: #ede5fd;
+
+  --color-fd-background: #f1ece4;
+  --color-fd-foreground: #1a1a1a;
+  --color-fd-muted: #ebe5dc;
+  --color-fd-muted-foreground: #5c5650;
+  --color-fd-popover: #faf7f2;
+  --color-fd-popover-foreground: #1a1a1a;
+  --color-fd-card: #faf7f2;
+  --color-fd-card-foreground: #1a1a1a;
+  --color-fd-border: #e0d7cb;
+  --color-fd-primary: #7c3aed;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #ebe5dc;
+  --color-fd-secondary-foreground: #1a1a1a;
+  --color-fd-accent: #e6ddd0;
+  --color-fd-accent-foreground: #1a1a1a;
+  --color-fd-ring: #7c3aed;
+  --color-fd-overlay: hsla(30, 20%, 10%, 0.25);
+}
+
+.dark {
+  --color-brand: #a78bfa;
+  --color-brand-soft: #241a3a;
+
+  --color-fd-background: #0f0e0d;
+  --color-fd-foreground: #ece8e2;
+  --color-fd-muted: #1a1917;
+  --color-fd-muted-foreground: #a39d94;
+  --color-fd-popover: #161514;
+  --color-fd-popover-foreground: #ece8e2;
+  --color-fd-card: #161514;
+  --color-fd-card-foreground: #ece8e2;
+  --color-fd-border: #2a2825;
+  --color-fd-primary: #a78bfa;
+  --color-fd-primary-foreground: #0f0e0d;
+  --color-fd-secondary: #1f1d1b;
+  --color-fd-secondary-foreground: #ece8e2;
+  --color-fd-accent: #24221f;
+  --color-fd-accent-foreground: #ece8e2;
+  --color-fd-ring: #a78bfa;
+  --color-fd-overlay: hsla(0, 0%, 0%, 0.5);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+body {
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.02em;
+}
+
+/* Subtle grid behind the landing page, as on coaade.com */
+.coaade-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-fd-foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-fd-foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+}
+
+/* Small uppercase label used above headings */
+.coaade-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-fd-muted-foreground);
+}
+
+/* Prose tables: tighter and easier to scan */
+.prose table {
+  font-size: 0.875rem;
+}
+
+.prose :where(code):not(:where(pre code)) {
+  border-radius: 6px;
+}

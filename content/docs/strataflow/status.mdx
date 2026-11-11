@@ -1,0 +1,31 @@
+---
+title: Status and roadmap
+description: What StrataFlow supports today and what's still open.
+---
+
+StrataFlow hasn't cut a versioned release yet; current work is on `main`. The repository's [`ROADMAP.md`](https://github.com/Coaade-Inc/strataflow/blob/main/docs/ROADMAP.md) and [`CHANGELOG.md`](https://github.com/Coaade-Inc/strataflow/blob/main/CHANGELOG.md) are the source of truth.
+
+## Done
+
+- Its own forward pass for llama-arch MoE and dense llama, built from ggml operations and checked against a reference
+- Engine-owned KV cache and multi-token decoding
+- Bounded per-expert streaming with byte-identical output
+- The `.strata` single-file loader, holding only the trunk resident
+- Predictor-driven prefetch, and async prefetch overlapping disk reads with compute (on by default)
+- Quantized weights: Q8_0, Q4_K and Q6_K validated
+- Older per-expert Mixtral GGUF layouts packed automatically
+- RAM-aware automatic expert residency, the `--cache-gb` and `--target-ram-gb` dials, and RAM modes
+- Flat peak memory: staging is capped to one layer
+- A benchmark harness with measured results
+- Real models end to end on Colab: TinyLlama-1.1B Q4_K_M (dense) and Mixtral-8x7B Q3_K_M (MoE, about 19 GB)
+
+## In progress and next
+
+| Area | Status |
+| --- | --- |
+| Large-MoE throughput | Runs end to end; settled tokens-per-second numbers on real hardware are being measured |
+| Quantization coverage | The IQ families aren't validated yet |
+| Architectures | Qwen2-MoE and DeepSeek-MoE aren't implemented |
+| GPU execution | The planner budgets VRAM and GPU backends compile, but accelerated execution needs validation on real GPUs. The engine runs on the CPU. |
+| Release | No release tag yet, and no OpenAI-compatible HTTP server; only the CLI is wired to the engine |
+| Later phases | Speculative decoding and low-bit CPU kernels haven't started |

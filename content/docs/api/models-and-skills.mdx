@@ -1,0 +1,62 @@
+---
+title: Models and skills
+description: Public registries of Coaade models and skill packs.
+---
+
+Both registries are public and need no authentication.
+
+## Model registry
+
+<Endpoint method="GET" path="/v1/models/registry" auth="none">
+  Active models, in display order.
+</Endpoint>
+
+```bash
+curl https://api.coaade.com/v1/models/registry
+```
+
+```json title="Response 200 (one item shown)"
+[
+  {
+    "id": "coaade-code-1.0",
+    "name": "Coaade Code 1.0",
+    "version": "1.0.0",
+    "sizeBytes": 392167424,
+    "description": "Compact chat model for explaining, debugging and refactoring code.",
+    "capabilities": ["explain", "debug", "refactor", "test", "optimize"],
+    "hardwareRequirements": { "minRamGb": 4 },
+    "releaseDate": "2026-03-01",
+    "downloadUrl": "https://…"
+  }
+]
+```
+
+## Skill-pack registry
+
+<Endpoint method="GET" path="/v1/skills/registry" auth="none">
+  Active skill packs (extensions), in display order.
+</Endpoint>
+
+```json title="Response 200 (one item shown)"
+[
+  {
+    "id": "react",
+    "name": "React",
+    "version": "1.0.0",
+    "type": "framework",
+    "languages": ["javascript", "typescript"],
+    "fileExtensions": [".jsx", ".tsx"],
+    "keywords": ["react", "hooks", "jsx"],
+    "description": "Idiomatic React components and hooks.",
+    "systemPrompt": "…",
+    "rules": ["…"],
+    "downloadUrl": "https://…",
+    "sizeBytes": 18432,
+    "sortOrder": 1
+  }
+]
+```
+
+<Callout>
+  The example values are illustrative. Field names match the API; call the endpoints for the current entries.
+</Callout>

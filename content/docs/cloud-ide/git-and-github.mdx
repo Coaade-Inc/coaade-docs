@@ -1,0 +1,57 @@
+---
+title: Git and GitHub
+description: Use full Git from the Source Control tab and connect GitHub through the Coaade GitHub App, which never stores your password or a long-lived token.
+---
+
+## Git in the IDE
+
+The **Source Control** tab gives you full Git without leaving the editor:
+
+- Start a repository
+- Stage changes and commit (**Ctrl+Enter** in the message box)
+- Create and switch branches
+- Browse history
+
+The status bar shows your branch and how many new commits are waiting on GitHub.
+
+## Connect GitHub
+
+<Steps>
+<Step>
+
+### Sign in with the Coaade GitHub App
+
+In Source Control, choose **Connect GitHub**. A small popup opens where you sign in to GitHub and install the Coaade GitHub App.
+
+</Step>
+<Step>
+
+### Choose repositories
+
+Pick exactly which repositories the app may use. You can change this later in your GitHub settings.
+
+</Step>
+<Step>
+
+### Link or create a repository
+
+Point the project at one of your repositories, or create a new one. You can change the link later.
+
+</Step>
+</Steps>
+
+You can also start a project directly from a repository with **New Project → Import from GitHub**.
+
+## Push and pull
+
+Push and pull from Source Control, or ask Coaade Code to commit and push for you.
+
+Every push and pull uses a **short-lived token for that one repository**, revoked right after. Nothing is stored in your workspace.
+
+## Live GitHub updates
+
+The IDE shows new commits on your branch and who pushed them, and lists open pull requests. Pull new commits in with one click.
+
+## Copilot CTO branches
+
+Work done by [Copilot CTO](/docs/cloud-ide/copilot-cto) happens on separate branches named `cto/…`. Review and merge them like any other branch.

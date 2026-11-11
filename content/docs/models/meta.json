@@ -1,0 +1,7 @@
+{
+  "title": "Models",
+  "description": "Coaade Code and Coaade Mind",
+  "icon": "Sparkles",
+  "root": true,
+  "pages": ["index", "coaade-code", "coaade-mind"]
+}

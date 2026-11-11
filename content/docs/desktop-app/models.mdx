@@ -1,0 +1,35 @@
+---
+title: Models
+description: Browse, install, update, switch and uninstall local AI models in Coaade Manager.
+---
+
+The **Models** page lists the models available for your account and machine.
+
+## Install a model
+
+1. Open **Models**.
+2. Select a model to see its details: description, capabilities, size, hardware requirements and version.
+3. Click **Install**. Progress is shown while it downloads.
+
+A model marked **Incompatible** needs more hardware than your machine has (for example **GPU Required**). Run [System Check](/docs/desktop-app/system-check) to see why.
+
+## Use a model
+
+Pick the active model in [Chat](/docs/desktop-app/chat) with the model selector. The CLI and other local clients use the active model too, and can switch it through the [local API](/docs/desktop-app/local-api#switch-the-active-model).
+
+## Update and uninstall
+
+When a newer version of an installed model is available, the model shows an update. Uninstall a model from its details page to free disk space.
+
+## How many models you can install
+
+| Plan | Installed models |
+| --- | --- |
+| Free | 1 |
+| Pro | 10 |
+| Team | 50 |
+| Enterprise | Unlimited |
+
+## The AI runtime
+
+Models run on the local **Coaade engine**, which Manager starts and stops for you. If Chat shows **AI Runtime Stopped**, click **Start Runtime** or run `coaade runtime start`. If it shows **AI Runtime Not Found**, download the engine under **Settings → AI Runtime**.

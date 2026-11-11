@@ -1,0 +1,62 @@
+---
+title: How the products fit together
+description: What each Coaade product does, where it runs, and which one to start with.
+---
+
+All Coaade products share one **Coaade account**. Sign in once and the same plan, API keys and team seats apply in the browser, on the desktop and in the terminal.
+
+## At a glance
+
+| Product | Runs | Best for | Docs |
+| --- | --- | --- | --- |
+| **Cloud IDE** | Browser (`ide.coaade.com`) and Coaade Cloud | Building and deploying web apps and APIs with an AI engineer | [Cloud IDE](/docs/cloud-ide) |
+| **Coaade Code 2.0** | Inside the Cloud IDE | Writing, running and shipping code from natural language | [AI Chat](/docs/cloud-ide/ai-chat) |
+| **Copilot CTO** | Coaade Cloud, per project | Daily code review, health checks and proposals you approve | [Copilot CTO](/docs/cloud-ide/copilot-cto) |
+| **Desktop App** (Coaade Manager) | macOS, Windows, Linux | Local models, offline chat, managing keys and licenses | [Desktop App](/docs/desktop-app) |
+| **Coaade CLI** | Your terminal | Agentic coding in your own repositories | [CLI](/docs/cli) |
+| **Coaade Editor Context** | VS Code | Sharing the active file and selection with the CLI | [VS Code](/docs/cli/vscode) |
+| **StrataFlow** | Your machine (CPU, optional GPU) | Running large Mixture-of-Experts models in bounded RAM | [StrataFlow](/docs/strataflow) |
+| **Coaade Cloud API** | `api.coaade.com` | Integrating accounts, plans, keys and usage | [API Reference](/docs/api) |
+
+## How they connect
+
+```text
+                ┌──────────────────────────── Coaade account ────────────────────────────┐
+                │        one sign-in · one plan · API keys · team seats · usage          │
+                └───────────────┬─────────────────────┬──────────────────────┬───────────┘
+                                │                     │                      │
+                      ┌─────────▼────────┐   ┌────────▼────────┐    ┌────────▼────────┐
+                      │   Cloud IDE      │   │  Desktop App    │    │   Coaade CLI    │
+                      │ ide.coaade.com   │   │ (Coaade Manager)│◄───┤  coaade ...     │
+                      │ Coaade Code 2.0  │   │ local models    │    │  reuses session │
+                      │ Copilot CTO      │   │ local HTTP API  │    └────────▲────────┘
+                      └─────────┬────────┘   └────────┬────────┘             │
+                                │                     │             ┌────────┴────────┐
+                       deploys to *.coaade.app   runs models with   │ VS Code Editor  │
+                       or your own domain        the Coaade engine  │ Context ext.    │
+                                                                    └─────────────────┘
+```
+
+- The **Desktop App** owns your local account session and model runtime. The **CLI** reuses that session, so signing in to one signs in the other.
+- The **Cloud IDE** runs entirely in the browser. Nothing needs to be installed.
+- **StrataFlow** is the inference engine for very large models on everyday hardware.
+
+## Which one should I start with?
+
+<Accordions>
+  <Accordion title="I want to build and ship a web app quickly">
+    Start with the [Cloud IDE quickstart](/docs/get-started/quickstart). You get an AI engineer, a terminal, a database and hosting in one browser tab.
+  </Accordion>
+  <Accordion title="I want AI help inside my existing repositories">
+    Install the [Coaade CLI](/docs/cli/installation) and, if you use VS Code, the [Editor Context extension](/docs/cli/vscode).
+  </Accordion>
+  <Accordion title="I want models that run offline on my laptop">
+    Install the [Desktop App](/docs/desktop-app/installation) and add a model from the Models page.
+  </Accordion>
+  <Accordion title="I want to run a very large open model without a big GPU">
+    Read [StrataFlow: how it works](/docs/strataflow/how-it-works), then follow the [StrataFlow quickstart](/docs/strataflow/quickstart).
+  </Accordion>
+  <Accordion title="I'm integrating Coaade into my own software">
+    Go to the [Cloud API reference](/docs/api).
+  </Accordion>
+</Accordions>

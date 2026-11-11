@@ -1,0 +1,66 @@
+---
+title: Build from source
+description: Requirements, CMake presets and GPU build options for StrataFlow on Linux, macOS and Windows.
+---
+
+## Requirements
+
+- CMake 3.20 or newer
+- A C++20 compiler: GCC 11+, Clang 14+ or MSVC 2022
+- Ninja
+- Git (for the vendored llama.cpp/ggml submodule)
+
+## Build
+
+```bash
+git clone https://github.com/Coaade-Inc/strataflow.git
+cd strataflow
+git submodule update --init --recursive
+
+cmake --preset release
+cmake --build build/release
+```
+
+The first build compiles llama.cpp and ggml and takes a few minutes. The tools are written to `build/release/bin/`:
+
+| Binary | Purpose |
+| --- | --- |
+| `strataflow` | Run a model |
+| `strata-pack` | Convert a GGUF file to `.strata` |
+
+## Presets
+
+| Preset | Use it for |
+| --- | --- |
+| `debug` | Development. Warnings are errors. |
+| `release` | Optimized CPU build |
+| `clang` | Build with Clang |
+| `release-cuda`, `debug-gpu-cuda` | NVIDIA GPUs |
+| `release-metal`, `debug-gpu-metal` | Apple GPUs |
+| `release-vulkan`, `debug-gpu-vulkan` | Vulkan GPUs |
+
+GPU builds can also be selected with one option: `-DSTRATAFLOW_GPU=cuda|metal|vulkan` (default `off`). HIP/ROCm has a lower-level `-DSTRATAFLOW_HIP=ON` toggle.
+
+<Callout>
+  A GPU build only uses the GPU when you also pass `--device` and a GPU is present; otherwise it falls back to the
+  CPU. Full GPU-accelerated execution is still on the roadmap. See [Status](/docs/strataflow/status).
+</Callout>
+
+## Run the tests
+
+```bash
+cmake --preset debug
+cmake --build build/debug
+ctest --preset debug
+```
+
+CI builds and tests on Linux (GCC and Clang), macOS and Windows (MSVC).
+
+## Contributing
+
+- Branch from `main` and open a pull request into `main`; CI must pass on all platforms.
+- Keep the build warning-free on GCC, Clang and MSVC.
+- Greedy generation must stay deterministic.
+- Add a test for new engine logic and format with the repository's `.clang-format`.
+
+Contributions are licensed to Coaade Inc. under the same [license](/docs/strataflow/license).

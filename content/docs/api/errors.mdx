@@ -1,0 +1,77 @@
+---
+title: Errors
+description: The Coaade Cloud API's error format, HTTP status codes and error codes.
+---
+
+Errors return a non-2xx status and a JSON body with a machine-readable `error` code and a human-readable `message`:
+
+```json
+{
+  "error": "INVALID_CREDENTIALS",
+  "message": "Invalid email or password"
+}
+```
+
+Some errors add fields. For example, `KEY_LIMIT_REACHED` includes `limit` and `used`.
+
+Branch on `error`, not on `message`; messages may change.
+
+## Status codes
+
+| Status | Meaning |
+| --- | --- |
+| `400` | The request was understood but can't be done, such as a wrong verification code |
+| `401` | Missing, invalid or expired credentials |
+| `402` | Payment is needed, for example checkout before a plan change |
+| `403` | You're signed in but not allowed, such as a plan limit |
+| `404` | The resource doesn't exist |
+| `409` | It conflicts with existing data, such as an email that's already registered |
+| `422` | The body failed validation |
+| `429` | Rate limit exceeded |
+| `502` | The payment provider failed; try again |
+| `503` | A dependency, such as billing, isn't available |
+
+## Error codes
+
+| Code | Status | When |
+| --- | --- | --- |
+| `UNAUTHORIZED` | 401 | No `Authorization: Bearer` header |
+| `TOKEN_EXPIRED` | 401 | The access or refresh token is invalid or expired |
+| `TOKEN_REVOKED` | 401 | The refresh token was revoked, for example after a password reset |
+| `INVALID_CREDENTIALS` | 401 | Wrong email or password |
+| `EMAIL_NOT_VERIFIED` | 403 | The email isn't verified. A new code is sent automatically on sign-in. |
+| `EMAIL_EXISTS` | 409 | An account already uses this email |
+| `ALREADY_VERIFIED` | 400 | The email is already verified |
+| `INVALID_CODE` | 400 | A verification or reset code is wrong or expired |
+| `WEAK_PASSWORD` | 422 | The password fails the [password rules](/docs/get-started/account#password-rules) |
+| `VALIDATION_ERROR` | 422 | A field is missing or invalid |
+| `USER_NOT_FOUND` | 404 | The account doesn't exist |
+| `PLAN_NOT_FOUND` | 404 | The plan ID doesn't exist |
+| `PLAN_NOT_PURCHASABLE` | 422 | The plan is free or custom (Enterprise) |
+| `CHECKOUT_REQUIRED` | 402 | The plan change needs checkout first |
+| `NO_SUBSCRIPTION` | 404 | There's no paid plan to cancel or reactivate |
+| `BILLING_UNAVAILABLE` | 503 | Billing isn't configured |
+| `BILLING_ERROR` | 502 | The payment provider failed |
+| `KEY_LIMIT_REACHED` | 403 | The plan's API key limit is reached |
+| `KEY_NOT_FOUND` | 404 | The API key doesn't exist or is already revoked |
+| `UPGRADE_REQUIRED` | 403 | Team seats need a Team or Enterprise plan |
+| `SEAT_LIMIT_REACHED` | 403 | No seats left |
+| `ALREADY_INVITED` | 409 | This email already has a seat or invitation |
+| `OWNER_SEAT` | 422 | The owner already has a seat |
+| `SEAT_NOT_FOUND` | 404 | The seat doesn't exist |
+| `NOT_A_MEMBER` | 404 | You aren't on a team |
+
+## Handling expired tokens
+
+When a call returns `401` with `TOKEN_EXPIRED`, [refresh](/docs/api/authentication#refresh-tokens) and retry once. If the refresh also fails, sign the user in again.
+
+```ts
+async function call(path: string, init: RequestInit = {}) {
+  let res = await fetch(`https://api.coaade.com${path}`, withAuth(init, tokens.access));
+  if (res.status === 401) {
+    tokens = await refresh(tokens.refresh); // POST /v1/auth/refresh
+    res = await fetch(`https://api.coaade.com${path}`, withAuth(init, tokens.access));
+  }
+  return res;
+}
+```

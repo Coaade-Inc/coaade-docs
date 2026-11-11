@@ -1,0 +1,84 @@
+---
+title: Quickstart
+description: Create an account, build an app with Coaade Code in the Cloud IDE and put it on the internet.
+---
+
+This guide takes about five minutes. You need a modern browser and an email address. Nothing has to be installed.
+
+<Steps>
+<Step>
+
+### Create your Coaade account
+
+Go to [coaade.com/signup](https://www.coaade.com/signup) and enter your email and a password. Passwords need at least 10 characters with a lowercase letter, an uppercase letter, a number and a symbol. See [Accounts](/docs/get-started/account) for the full rules.
+
+Coaade emails you a verification code. Enter it to verify your email; you can't sign in until it's verified.
+
+</Step>
+<Step>
+
+### Open the Cloud IDE
+
+Go to [ide.coaade.com](https://ide.coaade.com) and sign in with the same account. Your dashboard lists your projects and shows your plan's usage.
+
+</Step>
+<Step>
+
+### Create a project
+
+Click **New Project**, give it a name and choose how to start:
+
+| Source | Use it for |
+| --- | --- |
+| **Blank project** | Starting from an empty folder |
+| **Import from GitHub** | Bringing in one of your repositories and a branch |
+| **Upload from computer** | Files or a whole folder from your machine |
+
+There are no language templates to pick. The IDE detects the stack from your files, and the preview and deploys adapt to it.
+
+The project opens with the file explorer on the left, the editor in the middle and the AI chat on the right.
+
+</Step>
+<Step>
+
+### Ask Coaade Code to build something
+
+In the AI chat, describe what you want in plain words:
+
+```text
+Build a pricing page with three plans and a monthly/yearly toggle.
+Use the existing styles and make it responsive.
+```
+
+Coaade Code reads your project, creates and edits files, installs packages and runs commands to check its work. On the Free plan you approve each change; on paid plans you can let it work through the task on its own. See [AI Chat](/docs/cloud-ide/ai-chat).
+
+The **Preview** tab renders HTML, React, JSX and TypeScript as you go.
+
+</Step>
+<Step>
+
+### Deploy
+
+Click **Deploy**, or type `/deploy` in the chat. Static sites and React/Vite apps build and go live at `your-project.coaade.app` with HTTPS. Deploying again updates the site.
+
+Server apps (Express, Fastify, Flask and others) and custom domains need a Pro plan or higher. See [Deploy](/docs/cloud-ide/deploy).
+
+</Step>
+</Steps>
+
+## Next steps
+
+<Cards>
+  <Card title="Connect GitHub" href="/docs/cloud-ide/git-and-github">
+    Link a repository and push and pull from the IDE.
+  </Card>
+  <Card title="Add a database" href="/docs/cloud-ide/databases">
+    PostgreSQL, MongoDB or Redis, connected to your app automatically.
+  </Card>
+  <Card title="Turn on Copilot CTO" href="/docs/cloud-ide/copilot-cto">
+    Daily reviews and proposals for your project (Pro and above).
+  </Card>
+  <Card title="Try the CLI" href="/docs/cli">
+    Bring the same kind of help to repositories on your own machine.
+  </Card>
+</Cards>

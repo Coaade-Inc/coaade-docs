@@ -1,0 +1,19 @@
+{
+  "title": "API Reference",
+  "description": "The Coaade Cloud REST API",
+  "icon": "Braces",
+  "root": true,
+  "pages": [
+    "---Basics---",
+    "index",
+    "errors",
+    "---Endpoints---",
+    "authentication",
+    "account",
+    "subscriptions",
+    "api-keys",
+    "usage",
+    "team-licenses",
+    "models-and-skills"
+  ]
+}

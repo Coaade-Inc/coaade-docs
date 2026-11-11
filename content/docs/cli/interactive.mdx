@@ -1,0 +1,103 @@
+---
+title: Interactive chat
+description: Slash commands, keyboard shortcuts, mouse controls, selection and copy, and how the full-screen terminal UI behaves.
+---
+
+Run `coaade` without a prompt to open the full-screen terminal UI: a compact header (logo, model and folder), the conversation, and a fixed composer at the bottom.
+
+## Slash commands
+
+Type `/` to open the live command menu. Type to filter, use **↑↓** to select, **Enter** to run, **Tab** to complete and **Esc** to close. You can also click entries.
+
+### Core
+
+| Command | What it does |
+| --- | --- |
+| `/help` | Commands and keyboard shortcuts |
+| `/plan` | Switch to plan mode: inspect and plan without changing files |
+| `/build` | Switch to build mode: make changes with your approval |
+| `/init` | Create project instructions and local settings ([Project setup](/docs/cli/project-setup)) |
+| `/tools` | List the model's tools and their current permissions |
+| `/status` | Current mode and provider |
+| `/context` | Which folder and editor file the CLI sees |
+| `/session` | Show the command to resume this chat |
+| `/clear` | Start a fresh conversation |
+| `/logout` | Sign out of Coaade and return to the login screen |
+| `/exit` | Leave Coaade |
+
+### Conversation
+
+| Command | What it does |
+| --- | --- |
+| `/compact [focus]` | Summarize the context and keep working, optionally with a focus such as `/compact focus on the API migration` |
+| `/rewind` | Restore an earlier checkpoint: code, conversation or both |
+| `/branch` | Branch this conversation |
+| `/transcript` | Search full messages and tool results |
+| `/memory` | View or manage project memory |
+
+### Tools and settings
+
+| Command | What it does |
+| --- | --- |
+| `/permissions` | Manage saved permission rules |
+| `/sandbox on\|off` | Toggle the macOS shell sandbox |
+| `/tasks`, `/task ID`, `/stop ID` | List, inspect and stop background tasks |
+| `/attach PATH`, `/attachments` | Attach images, or list and clear pending ones |
+| `/mcp` | Configure external MCP tool servers |
+| `/plugins` | Install, list or remove local plugins |
+| `/skills` | Show installed skill commands |
+| `/vim on\|off` | Toggle Vim-style input |
+| `/keybind` | Customize an input shortcut |
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| **Shift+Tab** | Switch between plan and build mode |
+| **↑ / ↓** | Recall previous messages |
+| **Enter** | Send. End a line with `\` to continue on the next line. |
+| **Ctrl+J** | Insert a newline |
+| **Esc** | Interrupt the model's response |
+| **Ctrl+C** | Clear the input, or exit when it's empty |
+| **Ctrl+L** | Clear the display (keeps the conversation and your draft) |
+| **Ctrl+O** | Open the transcript viewer |
+| **Ctrl+R** | Search input history |
+| **Ctrl+G** | Edit the prompt in your external editor (`$VISUAL`, then `$EDITOR`, then `vi`) |
+| **Ctrl+B** | Send a running shell command to the background |
+| **Ctrl+V** | Paste a PNG image from the clipboard (macOS) |
+| **PageUp / PageDown** | Scroll the conversation |
+
+Text you type while the model is responding is queued for the next turn.
+
+### Custom shortcuts
+
+Rebind an action with `/keybind`, for example `/keybind ctrl+o transcript`. Configurable actions are `transcript`, `history`, `clipboard`, `editor`, `newline`, `home`, `end` and `delete_word`. **Ctrl+C**, **Ctrl+D** and **Ctrl+L** are reserved.
+
+### Vim input
+
+`/vim on` enables insert and normal modes with `i a I A`, `h l`, `w b e`, `0 $`, `x`, `dd dw`, `D C`, and `j k` to browse prompt history. It's an input-editing subset, not full Vim.
+
+## Mouse
+
+- Click approval options, menu entries and history items to choose them. A click needs a press and release on the same option; dragging away cancels.
+- Click the plan/build label to switch mode, or click in the input to place the cursor.
+- Scroll the wheel over the conversation or a menu to scroll it. Scrolling up holds your place while new output arrives; scroll to the bottom to follow again.
+
+## Select and copy
+
+Drag across text in the conversation. When you release, the selection is copied and the footer shows **✓ Copied**. The view holds still while you select, even if output is arriving. Soft-wrapped lines copy without extra line breaks.
+
+## What you see while it works
+
+- Tool calls appear as live rows that update in place. Reads and searches show result counts.
+- Edits show line-numbered red/green diffs with an added/removed summary, above the approval prompt. The default choice is to cancel.
+- Shell output streams while the command runs.
+- The footer shows elapsed time, the number of tools used and token usage when a turn finishes.
+
+## When the agent asks you a question
+
+In plan or build mode the agent can ask one focused question with up to four choices. Pick one with the arrow keys, a click, or **Type your own answer**. **Esc** skips the question. `--yes` never answers questions for you.
+
+## Accessibility and color
+
+The CLI honors `NO_COLOR`; selections then use inverse video. `--raw` turns off styling.

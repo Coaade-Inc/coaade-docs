@@ -1,0 +1,38 @@
+---
+title: Coaade Mind
+description: A planned on-device personal intelligence with a 1,000,000-token context, built for tool calling, decisions and your own data.
+---
+
+<Callout title="Planned">
+  Coaade Mind 1.0 is in planning. Specifications may change before release. Follow
+  [coaade.com](https://www.coaade.com/products/models/coaade-mind) for the release date.
+</Callout>
+
+Coaade Mind is a separate line from Coaade Code. Coaade Code is a specialist software engineer; Coaade Mind is a **personal intelligence** that lives on your own devices, from phone to desktop.
+
+## At a glance
+
+| | |
+| --- | --- |
+| Parameters | 1.5B, with a possible later Mixture-of-Experts stage of about 3B total |
+| Context window | 1,000,000 tokens |
+| Runs on | Apple, Windows and Ubuntu devices, phone to desktop, through [StrataFlow](/docs/strataflow) |
+| Works | Fully on-device and offline |
+
+## What it's designed to do
+
+- **Call tools.** Native function calling with full MCP-client support, parallel and sequential calls, agentic think-act-observe loops and recovery from errors. It doesn't just suggest what to do; it does it.
+- **Decide.** Frame the problem, lay out the options, score them against criteria and commit to a recommendation, with the trade-offs stated.
+- **Know your company.** Connect Notion, Gmail, Calendar, Slack, Drive, your CRM and databases, and reason across them in its million-token context.
+- **Answer visually.** When a widget beats text, it returns a safe declarative UI spec that your device renders into a live chart, sortable table, decision tree, form, map or dashboard.
+- **Learn from you, privately.** It personalizes to your habits, voice and corrections from your feedback, and none of it leaves your device.
+
+Core domains are personal intelligence, finance, marketing and copywriting, on top of broad general knowledge.
+
+## Hardware targets
+
+| Platform | Acceleration |
+| --- | --- |
+| macOS | Metal / MLX with unified memory |
+| Windows | CUDA for NVIDIA GPUs, with a DirectML fallback |
+| Linux | CUDA, ROCm for AMD, or CPU for headless servers |

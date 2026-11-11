@@ -1,0 +1,71 @@
+---
+title: Installation
+description: Get the Coaade CLI with the Desktop App, with the command-line installer, or build it from source.
+---
+
+## With the Desktop App
+
+The CLI ships inside every Coaade Manager build. On first launch, Manager installs `coaade` into `~/.coaade/bin` and adds it to your shell's `PATH`. Open a new terminal and check:
+
+```bash
+coaade --version
+```
+
+See [Desktop App installation](/docs/desktop-app/installation).
+
+## With the command-line installer
+
+The command-line installer installs Manager and the CLI together and verifies both with SHA-256 checksums. It will be published with the next release:
+
+<Tabs items={['macOS / Linux', 'Windows (PowerShell)']}>
+<Tab value="macOS / Linux">
+
+```bash
+curl -fsSL https://api.coaade.com/public/install.sh | sh
+```
+
+</Tab>
+<Tab value="Windows (PowerShell)">
+
+```powershell
+irm https://api.coaade.com/public/install.ps1 | iex
+```
+
+</Tab>
+</Tabs>
+
+## From source
+
+If you have access to the CLI source, build it with Rust:
+
+```bash
+cargo build --release --locked
+./target/release/coaade --version
+```
+
+The CLI supports macOS, Linux and Windows.
+
+## Shell completions
+
+Generate completions for your shell:
+
+```bash
+# zsh
+coaade completion zsh > "${fpath[1]}/_coaade"
+
+# bash
+coaade completion bash > ~/.local/share/bash-completion/completions/coaade
+
+# fish
+coaade completion fish > ~/.config/fish/completions/coaade.fish
+```
+
+PowerShell and Elvish are supported too: `coaade completion powershell`, `coaade completion elvish`.
+
+## Clipboard support on Linux
+
+Selecting text in the CLI copies it to the clipboard. On Linux this needs `wl-copy` (Wayland) or `xclip` (X11). macOS and Windows work out of the box.
+
+## Next
+
+[Sign in](/docs/cli/authentication).

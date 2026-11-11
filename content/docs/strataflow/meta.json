@@ -1,0 +1,21 @@
+{
+  "title": "StrataFlow",
+  "description": "Big MoE models in bounded RAM",
+  "icon": "Cpu",
+  "root": true,
+  "pages": [
+    "---Overview---",
+    "index",
+    "how-it-works",
+    "status",
+    "---Use it---",
+    "building",
+    "quickstart",
+    "memory-tuning",
+    "colab",
+    "---Reference---",
+    "cli-reference",
+    "c-api",
+    "license"
+  ]
+}

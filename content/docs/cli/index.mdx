@@ -1,0 +1,44 @@
+---
+title: Coaade CLI overview
+description: A coding agent for your terminal that reads, edits and tests code in your repositories with your approval.
+---
+
+The Coaade CLI, `coaade`, is a coding agent that works in your own repositories. Ask it to find a bug, explain a module or write tests. It reads the code, proposes edits as diffs and runs commands, and asks before it changes anything.
+
+```bash
+coaade "Find and fix the authentication bug"
+```
+
+## Highlights
+
+- **Plan and build modes.** Plan mode only reads. Build mode can edit files and run commands, with your approval.
+- **Reviewable changes.** Every edit shows a line-numbered diff before you approve it, and `/rewind` undoes changes.
+- **Fine-grained permissions.** Allow, ask or deny per tool and per target, with an optional macOS sandbox.
+- **Project memory and resumable sessions.** Pick up any conversation with `coaade -r`.
+- **Extensible.** Stdio MCP servers, local plugins with custom slash commands, and hooks.
+- **Editor-aware.** The VS Code extension shares your active file, selection and language intelligence.
+- **Scriptable.** One-shot prompts, piped input, `--json` output and nonzero exit codes for automation.
+
+## A full-screen terminal UI
+
+Run `coaade` without a prompt to open interactive chat: a compact header with the model and folder, the scrolling conversation, and a fixed composer at the bottom. Type `/` for commands, press **Shift+Tab** to switch between plan and build, and click options with the mouse.
+
+## How it fits with Coaade
+
+The CLI shares your account with the [Desktop App](/docs/desktop-app). If you're signed in to Manager, the CLI is too. It can run on two providers:
+
+| Provider | Where the model runs |
+| --- | --- |
+| `bedrock` (default) | Amazon Bedrock, in the AWS region you choose |
+| `manager` | Your local Coaade Manager, using the active local model |
+
+See [Configuration](/docs/cli/configuration#providers).
+
+## Next
+
+<Cards>
+  <Card title="Install and sign in" href="/docs/cli/installation" />
+  <Card title="Everyday usage" href="/docs/cli/usage" />
+  <Card title="Permissions and sandbox" href="/docs/cli/permissions" />
+  <Card title="Command and flag reference" href="/docs/cli/reference" />
+</Cards>

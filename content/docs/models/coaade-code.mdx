@@ -1,0 +1,53 @@
+---
+title: Coaade Code
+description: Coaade's specialist software-engineering models, from the compact Coaade Code 1.0 to the Mixture-of-Experts Coaade Code 2.0.
+---
+
+Coaade Code is the model line for software engineering. It's built to run offline on a laptop and to work as an agent, not just autocomplete.
+
+## Versions
+
+| | Coaade Code 1.0 | Coaade Code 2.0 |
+| --- | --- | --- |
+| Status | Trained | In development |
+| Parameters | 0.5B | 7.4B total, about 2B active per token |
+| Architecture | Fine-tuned Qwen 2.5 Coder | Transformer with Mixture-of-Experts and Multi-head Latent Attention |
+| Context window | — | 64,000 tokens |
+| Vocabulary | — | Custom 160K-token, code-optimized |
+| Modes | Chat | Chat and Agent |
+| Size on disk | 374 MB | About 4 GB at Q4_K_M |
+| Target hardware | Any laptop | Laptops with 8 GB+ RAM |
+
+## Coaade Code 1.0
+
+A compact chat model for everyday coding help: **explain, debug, refactor, test and optimize**. It runs at about 71 tokens per second in 374 MB.
+
+## Coaade Code 2.0
+
+The first flagship model. The goals:
+
+- **Agent mode.** Read files, edit code, run commands, search the codebase and carry out multi-step workflows, locally.
+- **Reasoning.** Trained to think through problems step by step.
+- **Code that works.** Reinforcement learning rewards code that actually runs and passes tests.
+- **Self-verification.** The model checks its own work before answering.
+- **Long context.** 64K tokens, about 1,600 lines of code, enough for several files or a whole module.
+- **Fast local inference.** Speculative decoding for quicker responses.
+
+Supported modes:
+
+| Mode | Does |
+| --- | --- |
+| **Chat** | Explain, debug, refactor, test, optimize |
+| **Agent** | Read files, edit code, run commands, search the codebase, multi-step work |
+
+## In the Cloud IDE
+
+The Cloud IDE's AI engineer is branded **Coaade Code 2.0**. It works through structured tool calls to create files, run commands and deploy. See [AI Chat](/docs/cloud-ide/ai-chat).
+
+## Skill packs
+
+Skill packs add domain knowledge, such as a framework or a language, to a Coaade Code model without retraining it. Install them as [extensions](/docs/desktop-app/extensions) in the Desktop App.
+
+## Privacy
+
+When you run Coaade Code locally, it works fully offline. Your code stays on your device, and there are no API costs after download.

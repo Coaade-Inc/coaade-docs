@@ -1,0 +1,60 @@
+---
+title: Command and flag reference
+description: Every coaade command and global flag.
+---
+
+```text
+coaade [PROMPT] [COMMAND] [FLAGS]
+```
+
+Run without a prompt or command for interactive chat. Use `/help` inside chat.
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `coaade "PROMPT"` | Run one prompt and exit |
+| `coaade ask PROMPT` | Ask a question |
+| `coaade explain [PROMPT]` | Explain code |
+| `coaade debug [PROMPT]` | Diagnose an error (use with `--error`) |
+| `coaade refactor [PROMPT]` | Refactor code |
+| `coaade test [PROMPT]` | Write tests |
+| `coaade review [PROMPT]` | Review code or piped diffs |
+| `coaade login [--email EMAIL] [--password-stdin]` | Sign in through Coaade Manager |
+| `coaade logout` | Sign out (shared with Manager) |
+| `coaade whoami` | Show the cached account |
+| `coaade account` | Fetch your account from the Cloud API |
+| `coaade subscription` | Show your plan |
+| `coaade status` | Show account and provider configuration |
+| `coaade doctor` | Diagnose session, key and Manager problems |
+| `coaade config` | Print settings and the config file path |
+| `coaade auth [bedrock\|manager]` | Save a provider key (default `bedrock`) |
+| `coaade sessions` | List saved sessions |
+| `coaade model [list\|use] [ID]` | List or switch Manager models |
+| `coaade skill` | List Manager skill packs |
+| `coaade runtime start\|stop` | Start or stop Manager's local engine |
+| `coaade completion SHELL` | Print completions for `bash`, `zsh`, `fish`, `powershell` or `elvish` |
+
+## Global flags
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--dir PATH` | `.` | Working folder. File tools can't reach outside it. |
+| `-f, --file PATH` | | Attach a file. Repeat for more. |
+| `--lines START-END` | | Only include this line range from `--file`, e.g. `20-45` |
+| `--error TEXT` | | An error message to debug |
+| `--image PATH` | | Attach an image (PNG/JPEG/GIF/WebP, up to 3.75 MB). Repeat for more. |
+| `--mode build\|plan` | `build` | Agent mode |
+| `--provider bedrock\|manager` | from config | Model provider |
+| `--model ID` | from config | Model or inference profile |
+| `--region REGION` | from config | AWS region for Bedrock |
+| `-y, --yes` | off | Approve file edits without prompting |
+| `--allow-shell` | off | Approve model-requested shell commands |
+| `--no-context` | off | Turn off automatic context and editor context |
+| `--dry-run` | off | Show the assembled context; no model call, no sign-in needed |
+| `--json` | off | One JSON result on stdout, diagnostics on stderr |
+| `--raw` | off | No styling |
+| `-r, --resume [SESSION_UUID]` | | Open history, or resume a specific session |
+| `--max-turns N` | `20` | Model calls per prompt, 1 to 100 |
+| `--version` | | Print the version |
+| `-h, --help` | | Print help |
