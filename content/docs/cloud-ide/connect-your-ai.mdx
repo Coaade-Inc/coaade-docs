@@ -1,39 +1,62 @@
 ---
-title: Connect your AI (MCP)
-description: Use Coaade from Claude Code, Kiro, Cursor, VS Code or Claude Desktop through Coaade's MCP server, so their AI can build, deploy and test your Coaade projects.
+title: Connect your AI (Coaade MCP)
+description: Use Coaade from ChatGPT, Claude, Claude Code, Kiro, Cursor or VS Code through Coaade MCP, so their AI can build, deploy and test your Coaade projects.
 ---
 
-Coaade runs an [MCP](https://modelcontextprotocol.io) server at `https://api.coaade.com/mcp`. Connect your AI tool to it with a Coaade API key, and that tool's AI can work on your Coaade projects: edit files and run commands in the cloud workspace, deploy, add databases, push to GitHub, run App Test and hand tasks to Coaade Code.
+**Coaade MCP** is Coaade's [Model Context Protocol](https://modelcontextprotocol.io) server at `https://api.coaade.com/mcp`. Connect your AI app to it, and that app's AI can work on your Coaade projects: edit files and run commands in the cloud workspace, deploy, add databases, push to GitHub, test and security-check your live site, and hand tasks to Coaade Code.
 
-The thinking is done by your tool's own model and subscription. Coaade provides the workspace and the platform, within your Coaade plan. It works on **every plan**.
+The thinking is done by your app's own model and subscription. Coaade provides the workspace and the platform, within your Coaade plan.
 
-## Set it up
+Connecting works on **every plan, including Free**. A few tools need Pro or higher; see [Paid tools](#paid-tools).
 
-<Steps>
-<Step>
+## Two ways to connect
 
-### Create an API key
+| | How | Best for |
+| --- | --- | --- |
+| **Sign in with Coaade** | Add the URL. The app opens coaade.com, you sign in, choose **Full access** or **Read only**, and press **Allow**. No key to copy. | ChatGPT, Claude, Claude Code, and Kiro, Cursor or VS Code without a key |
+| **API key** | Create a key and put it in the app's config as an `Authorization` header | Tools you configure with a file, scripts and CI |
 
-Open **Connect AI** in the Cloud IDE dashboard ([ide.coaade.com/connect](https://ide.coaade.com/connect)). Name the key and choose its access:
+Manage both on the **MCP** tab of the Cloud IDE dashboard, [ide.coaade.com/mcp](https://ide.coaade.com/mcp).
 
-| Access | The AI can |
-| --- | --- |
-| **Full access** | Change files, run commands, deploy and manage databases, as you |
-| **Read only** | Look at projects, files, logs and test results, but not change anything |
+## Set up your app
 
-Copy the key when it appears. It's shown **only once**. Keep it secret, like a password.
+Replace `coaade_sk_YOUR_KEY` with a key from the MCP page where a key is shown.
 
-</Step>
-<Step>
+<Tabs items={['ChatGPT', 'Claude', 'Claude Code', 'Kiro', 'Cursor', 'VS Code', 'Claude Desktop (key)']}>
+<Tab value="ChatGPT">
 
-### Add Coaade to your AI tool
+On chatgpt.com, open **Settings → Apps & Connectors → Create**. Turn on developer mode first if you don't see it; in newer versions, use **Plugins → Add custom MCP server**.
 
-Replace `coaade_sk_YOUR_KEY` with your key.
+```text
+Name:            Coaade
+MCP server URL:  https://api.coaade.com/mcp
+Authentication:  OAuth
+```
 
-<Tabs items={['Claude Code', 'Kiro', 'Cursor', 'VS Code', 'Claude Desktop']}>
+ChatGPT opens coaade.com. Sign in and press **Allow**.
+
+</Tab>
+<Tab value="Claude">
+
+On claude.ai or in Claude Desktop, open **Settings → Connectors → Add custom connector**:
+
+```text
+Name:  Coaade
+URL:   https://api.coaade.com/mcp
+```
+
+Claude opens coaade.com. Sign in and press **Allow**.
+
+</Tab>
 <Tab value="Claude Code">
 
-Run this in your terminal, then type `/mcp` in Claude Code to check it's connected:
+Run this, then type `/mcp` in Claude Code, choose **coaade** and sign in with Coaade:
+
+```bash
+claude mcp add --transport http coaade https://api.coaade.com/mcp
+```
+
+Or with an API key:
 
 ```bash
 claude mcp add --transport http coaade https://api.coaade.com/mcp \
@@ -43,7 +66,7 @@ claude mcp add --transport http coaade https://api.coaade.com/mcp \
 </Tab>
 <Tab value="Kiro">
 
-Add to `~/.kiro/settings/mcp.json` (all workspaces) or `.kiro/settings/mcp.json` (this workspace):
+Add to `~/.kiro/settings/mcp.json` (all workspaces) or `.kiro/settings/mcp.json` (this workspace), then enable it in the **MCP Servers** panel. Use a recent Kiro version.
 
 ```json title="mcp.json"
 {
@@ -55,11 +78,13 @@ Add to `~/.kiro/settings/mcp.json` (all workspaces) or `.kiro/settings/mcp.json`
   }
 }
 ```
+
+To sign in instead of using a key, leave out the `headers` line; Kiro opens coaade.com.
 
 </Tab>
 <Tab value="Cursor">
 
-Add to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (this project):
+Add to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (this project), then turn it on under **Customize**. Use a recent version.
 
 ```json title="mcp.json"
 {
@@ -72,10 +97,12 @@ Add to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (this project):
 }
 ```
 
+To sign in instead of using a key, leave out the `headers` line; Cursor opens coaade.com.
+
 </Tab>
 <Tab value="VS Code">
 
-Add to `.vscode/mcp.json`, or run **MCP: Open User Configuration** from the command palette:
+Add to `.vscode/mcp.json`, or run **MCP: Open User Configuration** from the command palette, then **Start** the server. Use a recent version.
 
 ```json title=".vscode/mcp.json"
 {
@@ -89,10 +116,12 @@ Add to `.vscode/mcp.json`, or run **MCP: Open User Configuration** from the comm
 }
 ```
 
-</Tab>
-<Tab value="Claude Desktop">
+To sign in instead of using a key, leave out the `headers` line; VS Code opens coaade.com.
 
-Open **Settings → Developer → Edit Config** (`claude_desktop_config.json`). This needs Node.js. Restart Claude Desktop after saving.
+</Tab>
+<Tab value="Claude Desktop (key)">
+
+Only if you'd rather use an API key than the Claude connector. Open **Settings → Developer → Edit Config** (`claude_desktop_config.json`). This needs Node.js; restart Claude Desktop after saving.
 
 ```json title="claude_desktop_config.json"
 {
@@ -109,20 +138,21 @@ Open **Settings → Developer → Edit Config** (`claude_desktop_config.json`). 
 </Tab>
 </Tabs>
 
-</Step>
-<Step>
-
-### Ask your AI to work on Coaade
-
-For example:
+Then ask your AI to work on Coaade, for example:
 
 ```text
 List my Coaade projects, add a contact form to my-site, deploy it
 and run an App Test on the form.
 ```
 
-</Step>
-</Steps>
+## Create an API key
+
+On the **MCP** page, name the key and choose its access, then copy it. It's shown **only once**. Keep it secret, like a password.
+
+| Access | The AI can |
+| --- | --- |
+| **Full access** | Change files, run commands, deploy and manage databases, as you |
+| **Read only** | Look at projects, files, logs and test results, but not change anything |
 
 ## What your AI can do
 
@@ -133,12 +163,26 @@ and run an App Test on the form.
 | **Deploy** | Deploy, read logs, set environment variables, list custom domains, take a site offline |
 | **Databases** | PostgreSQL, MongoDB and Redis: create, connect, check size, run SQL |
 | **GitHub** | Status, repositories, link, push, pull, activity |
-| **App Test** | Test the live site in a real browser; read verdicts, bugs and Playwright specs. Paid plans. |
+| **App Test** | Test the live site in a real browser; read verdicts, bugs and Playwright specs |
+| **Security** | Security scan and AI pen test of your own deployed site |
 | **Coaade Code** | Hand a task to Coaade's own agent and read its sessions |
 | **Memory and schedules** | Project memory notes; scheduled tasks |
-| **Copilot CTO** | Proposals, approvals, reports and health checks. Project owner, Pro and above. |
+| **Copilot CTO** | Proposals, approvals, reports and health checks (project owner) |
 
-There are 51 tools in all. See the [MCP server reference](/docs/api/mcp-server) for each one.
+There are 57 tools in all. See the [MCP server reference](/docs/api/mcp-server) for each one.
+
+## Paid tools
+
+Everything else works on Free. These tools need **Pro or higher** and return a clear plan message on Free:
+
+| Tool | Uses Coaade AI |
+| --- | --- |
+| `run_app_test` | Yes |
+| `pen_test` | Yes |
+| `security_scan` | No |
+| Copilot CTO tools (`cto_*`, owner only) | — |
+
+`ask_coaade` works on every plan and also uses Coaade AI. All other tools use only your app's own AI.
 
 ## Too many tools for your client?
 
@@ -148,22 +192,27 @@ Some clients cap how many tools they accept. Add `?groups=` to the URL to offer 
 https://api.coaade.com/mcp?groups=projects,files,deploy
 ```
 
-Groups: `projects`, `files`, `deploy`, `databases`, `github`, `apptest`, `agent`, `memory`, `schedules`, `cto`, `account`.
+Groups: `projects`, `files`, `deploy`, `databases`, `github`, `apptest`, `security`, `agent`, `memory`, `schedules`, `cto`, `account`.
 
 ## Permissions
 
-- A key acts **as you**: your plan, your projects, and your role on projects others shared with you. A **Can view** role on a shared project stays read-only.
-- **Read-only keys** only get tools that look. Their SQL is limited to `SELECT`-style queries.
-- **Destructive tools** (`delete_file`, `db_delete`, `stop_deploy`, `schedule_delete`) are marked so your client asks you before running them.
-- Copilot CTO tools, `stop_deploy` and `list_domains` are for the project owner.
+- A connection acts **as you**: your plan, your projects, and your role on projects others shared with you. A **Can view** role on a shared project stays read-only.
+- **Read-only** connections and keys only get tools that look. Their SQL is limited to `SELECT`-style queries.
+- **Destructive tools** (`delete_file`, `db_delete`, `stop_deploy`, `schedule_delete`) are marked so your app asks you before running them.
+- Security tools only ever test **your project's own site**: its `*.coaade.app` deploy or a verified custom domain.
 
-## Manage and revoke keys
+## Connected apps and keys
 
-Your keys are listed on the **Connect AI** page with their access and when they were last used. Click **Revoke** to cut a tool off immediately. Key limits depend on your plan; see [API keys](/docs/desktop-app/keys-and-licenses#key-limits).
+The **MCP** page lists:
+
+- **Connected apps**: apps you approved with Sign in with Coaade, with their access. **Disconnect** one to stop it straight away.
+- **Your keys**: with their access and when they were last used. **Revoke** a key to cut it off immediately.
+
+Key limits depend on your plan; see [API keys](/docs/desktop-app/keys-and-licenses#key-limits).
 
 ## How this differs from Plugins
 
 | | Direction | Where |
 | --- | --- | --- |
-| **Connect your AI** (this page) | Outside AI tools use **Coaade** | Coaade's MCP server at `api.coaade.com/mcp` |
+| **Coaade MCP** (this page) | Outside AI apps use **Coaade** | `api.coaade.com/mcp` |
 | [**Plugins**](/docs/cloud-ide/plugins-and-starters#plugins-mcp) | Coaade Code uses **other** MCP servers | Your MCP servers, added in the IDE |

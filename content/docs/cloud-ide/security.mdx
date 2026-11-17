@@ -1,0 +1,77 @@
+---
+title: Security and pen testing
+description: Review your code and scan your live site in one click, or let an AI pen tester probe your own deployed app for security and QA issues.
+---
+
+The Cloud IDE has two security tools. Both open from the project's left rail and fill the editor area.
+
+| | **Security & Code review** | **AI pen test** |
+| --- | --- | --- |
+| What it checks | Your saved code, plus a passive scan of your deployed site | Your running app, probed like a penetration tester and QA engineer would |
+| How | Reads code; sends plain `GET`/`HEAD` requests to the site | An AI agent drives your site in a real cloud browser and sends crafted, safe requests |
+| Takes | Seconds | A few minutes |
+| Uses Coaade AI | No | Yes |
+| Plans | Code review: every plan. Site scan: **Pro and higher**. | **Pro and higher** |
+
+<Callout title="Your own site only">
+  Both tools only test the project's own deployed site: its `*.coaade.app` address or a verified custom domain. They
+  can't be pointed at anyone else's site.
+</Callout>
+
+## Security & Code review
+
+Click **Run review**. It does two things together:
+
+- **Code review** scores the project's saved code, including maintainability and project hygiene, and finds hardcoded secrets and issues. It works without a deployment.
+- **Security scan** checks your deployed site. It needs a deployed site.
+
+Each finding has a severity and a fix, and **Fix with AI Chat** sends it to Coaade Code.
+
+### What the security scan checks
+
+| Area | Checks |
+| --- | --- |
+| Security headers | Missing or weak `Content-Security-Policy`, `Strict-Transport-Security`, clickjacking protection (`X-Frame-Options` or CSP `frame-ancestors`), `X-Content-Type-Options`, `Referrer-Policy` |
+| Cookies | Missing `Secure`, `HttpOnly` or `SameSite` |
+| Transport | Plain `http` served without a redirect to `https` |
+| CORS | Reflecting any origin, or a wildcard combined with credentials |
+| Disclosure | `Server` or `X-Powered-By` headers that reveal versions |
+| Exposed files | Accidentally published files such as `.env`, `.git` and credentials |
+
+The scan is non-destructive. Every probe is a plain `GET` or `HEAD` that reads headers, cookie flags and a short sample of the body. It sends no attack payloads and changes nothing.
+
+## AI pen test
+
+Open **AI pen test** and click **Run AI pen test**. Deploy first; the test runs against your live site.
+
+An AI agent maps your site, plans the test, then probes it in a real AWS cloud browser. Findings stream in live, and the run ends with a **security score from 0 to 100** (100 means nothing was found). Close the view at any time; a running test keeps going. Past runs are listed and can be reopened.
+
+### What it looks for
+
+| Category | Examples |
+| --- | --- |
+| **Auth & sessions** | Pages and actions reachable while signed out, cookie flags, logout, session fixation, weak credentials accepted |
+| **Access control / IDOR** | Changing IDs in URLs and requests to reach other people's data; ownership and roles enforced only in the UI |
+| **Injection** | Reflected XSS, SQL error signatures, template injection, open redirects, path traversal |
+| **Data exposure** | Secrets, stack traces, verbose errors, directory listings, source maps, exposed files, sensitive data in responses or bundles |
+| **Transport and config** | HTTPS and security configuration |
+| **QA** | Broken flows, dead ends, error states, missing feedback |
+
+By default it does a full pass over all of these. You can start a run focused on one area instead.
+
+Each finding has a severity, a category, the **evidence** (the request or steps, with expected and actual results) and a recommended fix. **Fix with AI Chat** hands it to Coaade Code.
+
+### How it stays safe
+
+- It only tests your project's own site.
+- It uses safe HTTP methods (`GET`, `HEAD`, `POST`, `OPTIONS`) and benign marker payloads. It confirms a weakness exists; it doesn't exploit it or destroy data.
+- Its requests identify themselves as `Coaade-PenTest/1.0` in the user agent.
+
+<Callout type="warn">
+  A pen test acts like a real visitor and can submit forms on your live site. Run it against a staging deploy, or
+  expect test entries in your data.
+</Callout>
+
+## From your AI app
+
+Both tools are also available through [Coaade MCP](/docs/cloud-ide/connect-your-ai): `security_scan` and `pen_test`, with tools to list and read past results.

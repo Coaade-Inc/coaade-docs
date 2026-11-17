@@ -1,9 +1,11 @@
 ---
 title: MCP server
-description: Coaade's Model Context Protocol server, covering its endpoint, authentication, key scopes, rate limits, tool groups, the full tool reference and resources.
+description: Coaade MCP, Coaade's Model Context Protocol server, covering its endpoint, Sign in with Coaade (OAuth 2.1), API keys, scopes, rate limits, tool groups, the full tool reference and resources.
 ---
 
-The Coaade MCP server lets any MCP client work on a user's Coaade projects with a Coaade API key. For client setup, see [Connect your AI](/docs/cloud-ide/connect-your-ai).
+Coaade MCP lets any MCP client work on a user's Coaade projects. Clients sign in with Coaade (OAuth 2.1) or send a Coaade API key. It's available on every plan, including Free, and the plan's limits apply. For client setup, see [Connect your AI](/docs/cloud-ide/connect-your-ai).
+
+It's one server for the whole account: new Coaade products add tool groups here rather than new servers, so client setups keep working.
 
 ## Endpoint
 
@@ -23,24 +25,85 @@ The server sends instructions on `initialize` that tell the client's AI how to w
 
 ## Authentication
 
-Send a Coaade API key as a bearer token:
+Every request needs a bearer token: either an OAuth access token from **Sign in with Coaade**, or a Coaade API key. Either way it acts as the user, with their plan, their projects and their role on shared projects.
+
+| Token | Looks like | Get it |
+| --- | --- | --- |
+| OAuth access token | `coaade_at_…` | The OAuth flow below. Lasts 1 hour. |
+| API key | `coaade_sk_…` | The IDE's [MCP page](https://ide.coaade.com/mcp) or [`POST /v1/api-keys`](/docs/api/api-keys#create-a-key) |
 
 ```http
 Authorization: Bearer coaade_sk_…
 ```
 
-Create keys on the IDE's [Connect AI](https://ide.coaade.com/connect) page or with [`POST /v1/api-keys`](/docs/api/api-keys#create-a-key). The key acts as its owner, with their plan, their projects and their role on shared projects.
+A request without valid credentials returns `401` with a `WWW-Authenticate` header that points OAuth-capable clients at the discovery document:
 
-A missing, unknown or revoked key returns `401` with a `WWW-Authenticate: Bearer realm="coaade", error="invalid_token"` header and a JSON-RPC error (`-32001`).
+```http
+WWW-Authenticate: Bearer resource_metadata="https://api.coaade.com/.well-known/oauth-protected-resource/mcp", scope="mcp:full"
+```
+
+## Sign in with Coaade (OAuth 2.1)
+
+Clients that support MCP authorization (ChatGPT, Claude, Claude Code, VS Code, Cursor and others) connect with just the URL. The flow follows the MCP authorization spec:
+
+<Steps>
+<Step>
+
+### Discover
+
+The client reads the protected resource metadata (RFC 9728) at `/.well-known/oauth-protected-resource/mcp`, then the authorization server metadata (RFC 8414) at `/.well-known/oauth-authorization-server` (also served at `/.well-known/openid-configuration`).
+
+</Step>
+<Step>
+
+### Register
+
+Public clients, no secret. Either register dynamically with `POST /oauth/register` (RFC 7591), or use a Client ID Metadata Document: an `https` URL as the `client_id`, which Coaade fetches and caches for an hour.
+
+</Step>
+<Step>
+
+### Authorize
+
+Send the user to `GET /oauth/authorize` with **PKCE (S256, required)** and `resource=https://api.coaade.com/mcp`. Coaade redirects them to **coaade.com/oauth/authorize**, where they sign in, see your app's name and where it returns, choose **Full access** or **Read only**, and approve or decline. The browser comes back to your `redirect_uri` with `code`, `state` and `iss`.
+
+</Step>
+<Step>
+
+### Get tokens
+
+`POST /oauth/token` (form or JSON body):
+
+| Grant | Gives |
+| --- | --- |
+| `authorization_code` | A 1-hour access token (`coaade_at_…`) and a 60-day refresh token (`coaade_rt_…`). Codes are single-use, last 10 minutes, and the PKCE verifier is checked. |
+| `refresh_token` | A new pair. Both tokens rotate; **reusing a spent refresh token revokes the whole connection**. |
+
+Clients can revoke tokens with `POST /oauth/revoke` (RFC 7009).
+
+</Step>
+</Steps>
+
+**Redirect URIs** may be `https`, loopback `http` on any port (RFC 8252), or an app scheme such as `cursor://` or `vscode://`. Script schemes and fragments are refused.
+
+**Scopes** are `mcp:full` and `mcp:read`, chosen by the user on the approval screen.
+
+**Connections.** Each approval is a connection the user sees under **Connected apps** on the IDE's MCP page and can disconnect; its tokens stop working at once. Signed-in apps can list and revoke them with `GET /v1/oauth/connections` and `DELETE /v1/oauth/connections/{id}` (bearer access token).
 
 ## Key scopes
 
-| Scope | Tools offered |
-| --- | --- |
-| `full` (default) | All tools |
-| `read` | Only tools that don't change anything. `run_sql` accepts only `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, `VALUES` and `TABLE` statements. |
+| Key scope | OAuth scope | Tools offered |
+| --- | --- | --- |
+| `full` (default) | `mcp:full` | All tools |
+| `read` | `mcp:read` | Only tools that don't change anything. `run_sql` accepts only `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, `VALUES` and `TABLE` statements. |
 
 Keys created before scopes existed are `full`.
+
+## Plans
+
+Connecting works on every plan. These tools need **Pro or higher** and return a clear plan error on Free: `run_app_test`, `security_scan`, `pen_test`, and the Copilot CTO tools (`cto_*`, owner only).
+
+Only `ask_coaade`, `run_app_test` and `pen_test` use the account's Coaade AI allowance. `security_scan` uses none; every other tool runs on the client's own AI.
 
 ## Rate limits
 
@@ -49,7 +112,9 @@ Keys created before scopes existed are `full`.
 | Per API key | 120 requests per minute (sliding window) |
 | Per endpoint | 600 requests per minute |
 
-Over the per-key limit, the server returns `429` with JSON-RPC error `-32029`. Wait a minute and retry.
+Over the per-key limit, the server returns `429` with JSON-RPC error `-32029`. Wait a minute and retry. If Coaade can't check the credentials right now, it returns `503`; retry shortly.
+
+The server answers with JSON, so it accepts clients whatever `Accept` header they send.
 
 ## Tool groups
 
@@ -71,7 +136,7 @@ https://api.coaade.com/mcp?groups=projects,files,deploy
 
 ## Tool reference
 
-Legend: **R** read-only, **W** changes something, **D** destructive. **Role** is the minimum project role.
+57 tools in 12 groups. Legend: **R** read-only, **W** changes something, **D** destructive. **Role** is the minimum project role. **Paid** marks tools that need Pro or higher.
 
 ### Projects
 
@@ -133,9 +198,22 @@ Legend: **R** read-only, **W** changes something, **D** destructive. **Role** is
 
 | Tool | | Role | Does |
 | --- | --- | --- | --- |
-| `run_app_test` | W | editor | Start App Test on the deployed site (`goal`, optional start `url`). Runs in the background and returns a run ID. Paid plans. |
+| `run_app_test` | W | editor | **Paid.** Start App Test on the deployed site (`goal`, optional start `url`). Runs in the background and returns a run ID. Uses Coaade AI. |
 | `list_test_runs` | R | viewer | Recent runs with goal, status and verdict |
 | `get_test_run` | R | viewer | One run: status, verdict, checks, bugs with steps to reproduce, page errors, and the Playwright spec with `include_spec: true` |
+
+### Security
+
+These only ever test the project's **own** site: its `*.coaade.app` deploy or a verified custom domain. See [Security and pen testing](/docs/cloud-ide/security).
+
+| Tool | | Role | Does |
+| --- | --- | --- | --- |
+| `security_scan` | R | viewer | **Paid.** Passive scan of the deployed site (optional `url`): security headers, cookie flags, http→https redirect, CORS, version disclosure, exposed files. Returns findings with severity and fixes. No AI cost; read-only keys may run it. |
+| `list_security_scans` | R | viewer | Recent scans: target, one-line summary and when |
+| `get_security_scan` | R | viewer | One scan (`scan_id`) with every finding, its severity and fix |
+| `pen_test` | W | editor | **Paid.** Start an AI pen test and QA pass (optional `goal`, `url`). Runs a few minutes in the background and returns a run ID. Uses Coaade AI. |
+| `list_pentest_runs` | R | viewer | Recent pen test runs: target, status, security score and when |
+| `get_pentest_run` | R | viewer | One run (`run_id`): status, score, verdict, and each finding with severity, category, evidence and fix |
 
 ### Coaade Code
 
@@ -165,7 +243,7 @@ Legend: **R** read-only, **W** changes something, **D** destructive. **Role** is
 
 ### Copilot CTO
 
-Owner only, on plans with Copilot CTO (Pro and above).
+**Paid.** Owner only, on plans with Copilot CTO (Pro and above).
 
 | Tool | | Role | Does |
 | --- | --- | --- | --- |
@@ -205,4 +283,4 @@ curl https://api.coaade.com/mcp \
 
 ## Usage and limits
 
-Tools run within the key owner's plan: project, storage, database, build and workspace limits all apply. `run_app_test` and `ask_coaade` run on Coaade AI and appear on the owner's [Usage](/docs/cloud-ide/usage) page.
+Tools run within the key owner's plan: project, storage, database, build and workspace limits all apply. `ask_coaade`, `run_app_test` and `pen_test` run on Coaade AI and appear on the owner's [Usage](/docs/cloud-ide/usage) page.
