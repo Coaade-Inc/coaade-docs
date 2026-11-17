@@ -3,11 +3,14 @@ frontend:
   phases:
     preBuild:
       commands:
-        - nvm install 22
-        - nvm use 22
+        # Reuse Node 22 when it's already installed (nvm install also reinstalls Amplify's global tools)
+        - nvm use 22 || nvm install 22
         - npm ci
     build:
       commands:
+        # Turbopack's cache stores absolute paths, and Amplify builds in a new folder each time, so a
+        # restored .next cache breaks the build. Always build from scratch.
+        - rm -rf .next
         - npm run build
   artifacts:
     # next.config.mjs uses `output: 'export'`, so the site is plain static files
@@ -17,4 +20,3 @@ frontend:
   cache:
     paths:
       - node_modules/**/*
-      - .next/cache/**/*
