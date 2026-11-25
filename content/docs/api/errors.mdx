@@ -16,7 +16,7 @@ Some errors add fields. For example, `KEY_LIMIT_REACHED` includes `limit` and `u
 
 Branch on `error`, not on `message`; messages may change.
 
-The [model API](/docs/api/chat-completions) uses a different, OpenAI-compatible error shape. See [Model API errors](#model-api-errors).
+The [model API](/docs/api/chat-completions) uses a different error shape. See [Model API errors](#model-api-errors).
 
 ## Status codes
 
@@ -65,7 +65,7 @@ The [model API](/docs/api/chat-completions) uses a different, OpenAI-compatible 
 
 ## Model API errors
 
-The [model API](/docs/api/chat-completions) (`POST /v1/chat/completions` and `GET /v1/models`) uses OpenAI's error shape instead, so the OpenAI SDKs raise their matching error classes. The `message`, `type` and `code` are nested under `error`:
+The [model API](/docs/api/chat-completions) (`POST /v1/chat/completions` and `GET /v1/models`) uses a different shape. The body is an `error` object with a human-readable `message`, the error's `type` and a machine-readable `code`:
 
 ```json
 {

@@ -96,13 +96,13 @@ Manager adds the instructions of a matching installed [extension](/docs/desktop-
 ## Chat with tools
 
 <Endpoint method="POST" path="/v1/chat/tools" auth="api-key">
-  A non-streaming, OpenAI-style chat completion with tool definitions, used by agentic clients such as the CLI.
+  A non-streaming chat completion with tool definitions, used by agentic clients such as the CLI.
 </Endpoint>
 
 <TypeTable
   type={{
-    messages: { type: 'object[]', description: 'OpenAI-style messages, including tool calls and tool results.', required: true },
-    tools: { type: 'object[]', description: 'OpenAI-style function tool definitions.' },
+    messages: { type: 'object[]', description: 'The conversation, including the assistant\'s tool calls and the tool results.', required: true },
+    tools: { type: 'object[]', description: 'Function tools the model may call.' },
   }}
 />
 
