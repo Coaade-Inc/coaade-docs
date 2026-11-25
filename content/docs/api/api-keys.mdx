@@ -3,13 +3,26 @@ title: API keys
 description: Create, list, revoke and verify coaade_sk_ API keys.
 ---
 
-API keys look like `coaade_sk_` followed by 40 letters and digits. They authenticate the [MCP server](/docs/api/mcp-server), the Desktop App's local API and model serving. Coaade stores only a SHA-256 hash, so the full key is returned **once**, when you create it.
+API keys look like `coaade_sk_` followed by 40 letters and digits. They authenticate the [MCP server](/docs/api/mcp-server), [model calls](/docs/api/chat-completions) and the Desktop App's local API. Coaade stores only a SHA-256 hash, so the full key is returned **once**, when you create it.
 
 | Plan | Active keys |
 | --- | --- |
 | Free, Pro | 1 |
 | Team | 5 |
 | Enterprise | Unlimited |
+
+## Permissions
+
+Each key has two independent permissions, set when you create it and changeable afterwards:
+
+| Permission | Values | Controls |
+| --- | --- | --- |
+| **Call models** | on / off | Calling models through the API: [`POST /v1/chat/completions`](/docs/api/chat-completions) and `GET /v1/models`. |
+| **MCP access** | Full, Read-only, Off | The [MCP server](/docs/api/mcp-server). Full offers every tool, Read-only only tools that look, Off refuses the key. |
+
+A new key starts with **Call models** off, so keys made before this existed are MCP-only until you turn it on. A key needs at least one permission; one with neither is refused.
+
+In the API these are the `models` (boolean) and `scope` (`"full" | "read" | "none"`) fields below. Create and edit keys in the [Coaade Console](https://platform.coaade.com/api-keys), in coaade.com **Settings → API keys & MCP**, or with the endpoints here.
 
 ## List keys
 
@@ -26,6 +39,7 @@ API keys look like `coaade_sk_` followed by 40 letters and digits. They authenti
       "keyPrefix": "coaade_sk_Ab3x",
       "keyHash": "9f86d08…",
       "scope": "full",
+      "models": false,
       "lastUsedAt": "2026-11-10T18:02:11.000Z",
       "createdAt": "2026-10-02T14:30:00.000Z"
     }
@@ -46,29 +60,55 @@ API keys look like `coaade_sk_` followed by 40 letters and digits. They authenti
 <TypeTable
   type={{
     name: { type: 'string', description: '1 to 64 characters.', default: '"Default key"' },
-    scope: { type: '"full" | "read"', description: 'read gives read-only access: the MCP server offers only tools that look.', default: '"full"' },
+    scope: { type: '"full" | "read" | "none"', description: 'MCP access. full: every tool; read: only tools that look; none: no MCP access.', default: '"full"' },
+    models: { type: 'boolean', description: 'Whether the key may call models through the API.', default: 'false' },
   }}
 />
 
 ```bash
 curl -X POST https://api.coaade.com/v1/api-keys \
   -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
-  -d '{ "name": "Claude Code", "scope": "read" }'
+  -d '{ "name": "Production app", "scope": "none", "models": true }'
 ```
 
 ```json title="Response 201"
 {
   "id": "8d2e…",
-  "name": "Claude Code",
+  "name": "Production app",
   "key": "coaade_sk_Ab3x…",
   "keyPrefix": "coaade_sk_Ab3x",
-  "scope": "read",
+  "scope": "none",
+  "models": true,
   "keyHash": "9f86d08…",
   "createdAt": "2026-11-11T09:30:00.000Z"
 }
 ```
 
 Errors: `422 VALIDATION_ERROR`, `403 KEY_LIMIT_REACHED` (with `limit` and `used`).
+
+## Edit a key
+
+<Endpoint method="PATCH" path="/v1/api-keys/{id}" auth="bearer">
+  Change a key's name or permissions. Send at least one of `name`, `scope` or `models`.
+</Endpoint>
+
+<TypeTable
+  type={{
+    name: { type: 'string', description: '1 to 64 characters.' },
+    scope: { type: '"full" | "read" | "none"', description: 'MCP access.' },
+    models: { type: 'boolean', description: 'Whether the key may call models.' },
+  }}
+/>
+
+```bash
+curl -X PATCH https://api.coaade.com/v1/api-keys/8d2e… \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{ "models": true }'
+```
+
+Returns the updated key, with its prefix and hash only. The full key is never shown again.
+
+Errors: `422 VALIDATION_ERROR` (an invalid field, or nothing to change), `404 KEY_NOT_FOUND`.
 
 ## Revoke a key
 

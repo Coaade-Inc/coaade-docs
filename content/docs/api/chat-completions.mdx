@@ -1,0 +1,284 @@
+---
+title: Call models
+description: Call Coaade Mind 1.0 and Coaade Code 2.0 from your own code with an API key, using the OpenAI-compatible chat completions endpoint.
+---
+
+Call Coaade's models from your own code with a `coaade_sk_` API key. The endpoint is OpenAI-compatible, so the OpenAI SDKs and most OpenAI-compatible tools work once you set the base URL and the key.
+
+You name the model you want. Coaade routes the call through its pipeline to that model and returns the answer. You never connect to a model provider yourself.
+
+## What you need
+
+- An API key with the **Call models** permission turned on. Create or edit keys in the [Coaade Console](https://platform.coaade.com/api-keys), or in coaade.com **Settings → API keys & MCP**. See [API keys](/docs/api/api-keys#permissions).
+- The base URL `https://api.coaade.com/v1`.
+
+<Callout>
+  A key is MCP-only until you turn on **Call models**. A key without that permission gets `403 model_access_disabled`.
+</Callout>
+
+## Endpoints
+
+<Endpoint method="POST" path="/v1/chat/completions" auth="api-key">
+  Send a conversation, get a completion. Set `stream: true` for Server-Sent Events.
+</Endpoint>
+
+<Endpoint method="GET" path="/v1/models" auth="api-key">
+  List the models this key can call. The list depends on the key owner's plan.
+</Endpoint>
+
+## Quickstart
+
+Send the key as `Authorization: Bearer coaade_sk_…`. With the OpenAI SDKs, set the base URL to `https://api.coaade.com/v1`.
+
+<Tabs items={['curl', 'Python', 'JavaScript']}>
+<Tab value="curl">
+
+```bash
+curl https://api.coaade.com/v1/chat/completions \
+  -H "Authorization: Bearer $COAADE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "coaade-mind-1",
+    "messages": [
+      { "role": "system", "content": "You are a helpful assistant." },
+      { "role": "user", "content": "Write a haiku about databases." }
+    ]
+  }'
+```
+
+</Tab>
+<Tab value="Python">
+
+Uses the [openai](https://pypi.org/project/openai/) package (`pip install openai`).
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.coaade.com/v1",
+    api_key="coaade_sk_...",  # or set OPENAI_API_KEY
+)
+
+completion = client.chat.completions.create(
+    model="coaade-mind-1",
+    messages=[
+        {"role": "system", "content": "You are a helpful assistant."},
+        {"role": "user", "content": "Write a haiku about databases."},
+    ],
+)
+
+print(completion.choices[0].message.content)
+```
+
+</Tab>
+<Tab value="JavaScript">
+
+Uses the [openai](https://www.npmjs.com/package/openai) package (`npm install openai`).
+
+```js
+import OpenAI from 'openai';
+
+const client = new OpenAI({
+  baseURL: 'https://api.coaade.com/v1',
+  apiKey: process.env.COAADE_API_KEY,
+});
+
+const completion = await client.chat.completions.create({
+  model: 'coaade-mind-1',
+  messages: [
+    { role: 'system', content: 'You are a helpful assistant.' },
+    { role: 'user', content: 'Write a haiku about databases.' },
+  ],
+});
+
+console.log(completion.choices[0].message.content);
+```
+
+</Tab>
+</Tabs>
+
+## Choosing a model
+
+Name the model in the `model` field. `GET /v1/models` returns the ids your key can use.
+
+| Model id | Name | Plans |
+| --- | --- | --- |
+| `coaade-mind-1` | Coaade Mind 1.0 | All plans |
+| `coaade-code-2` | Coaade Code 2.0 | Paid plans (Pro, Team, Enterprise) |
+
+- An unknown model id returns `404 model_not_found`.
+- A model your plan can't use returns `403 model_not_in_plan`. For example, `coaade-code-2` on the Free plan.
+- `coaade-mind-1.0` and `coaade-code-2.0` are accepted as aliases. Responses echo the short id (`coaade-mind-1`, `coaade-code-2`).
+
+See [Models and skills](/docs/api/models-and-skills#models-for-the-api) for more on each model.
+
+## Streaming
+
+Set `stream: true` to receive the answer as it's written, over Server-Sent Events in OpenAI's format. Each event is a `data:` line with a `chat.completion.chunk` object; the stream ends with `data: [DONE]`.
+
+```bash
+curl https://api.coaade.com/v1/chat/completions \
+  -H "Authorization: Bearer $COAADE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "coaade-mind-1",
+    "messages": [{ "role": "user", "content": "Count to five." }],
+    "stream": true,
+    "stream_options": { "include_usage": true }
+  }'
+```
+
+The first chunk carries the assistant role, then each chunk adds a slice of the answer in `choices[0].delta.content`. The final content chunk has `finish_reason` set. With `stream_options.include_usage`, one more chunk follows with the token `usage` and an empty `choices` array, then `data: [DONE]`.
+
+The SDKs iterate the stream for you:
+
+<Tabs items={['Python', 'JavaScript']}>
+<Tab value="Python">
+
+```python
+stream = client.chat.completions.create(
+    model="coaade-mind-1",
+    messages=[{"role": "user", "content": "Count to five."}],
+    stream=True,
+)
+
+for chunk in stream:
+    print(chunk.choices[0].delta.content or "", end="")
+```
+
+</Tab>
+<Tab value="JavaScript">
+
+```js
+const stream = await client.chat.completions.create({
+  model: 'coaade-mind-1',
+  messages: [{ role: 'user', content: 'Count to five.' }],
+  stream: true,
+});
+
+for await (const chunk of stream) {
+  process.stdout.write(chunk.choices[0].delta.content ?? '');
+}
+```
+
+</Tab>
+</Tabs>
+
+## reasoning_effort
+
+Coaade Mind 1.0 can think before it answers. Set `reasoning_effort` to control how much:
+
+| Value | Effect |
+| --- | --- |
+| `off` | No thinking. Fastest. |
+| `low` | Default. A short planning step. |
+| `high` | More thinking for harder problems. |
+
+The model's thinking is never returned; you get only the final answer. Other models ignore this parameter.
+
+```json
+{
+  "model": "coaade-mind-1",
+  "messages": [{ "role": "user", "content": "Plan a schema for a blog." }],
+  "reasoning_effort": "high"
+}
+```
+
+## Parameters
+
+<TypeTable
+  type={{
+    model: { type: 'string', description: 'The model id: coaade-mind-1 or coaade-code-2.', required: true },
+    messages: { type: 'Message[]', description: 'The conversation, in order, ending with a user message.', required: true },
+    temperature: { type: 'number', description: 'Sampling temperature, 0 to 2. Higher is more random.' },
+    max_tokens: { type: 'integer', description: 'The most tokens one call may generate. A hard cap: an answer that reaches it stops with finish_reason "length" and is not continued.' },
+    max_completion_tokens: { type: 'integer', description: 'The same cap under OpenAI\'s newer name. Used in place of max_tokens when both are sent.' },
+    stream: { type: 'boolean', description: 'Stream the answer as Server-Sent Events. Default false.', default: 'false' },
+    stream_options: { type: '{ include_usage?: boolean }', description: 'When streaming, include_usage adds a final chunk with the token usage.' },
+    reasoning_effort: { type: '"off" | "low" | "high"', description: "Coaade Mind's thinking level. Default low.", default: '"low"' },
+  }}
+/>
+
+Each message is `{ "role": "...", "content": "..." }`. Roles are `system`, `user` and `assistant` (OpenAI's `developer` role is accepted and treated like `system`). `content` is text: a string, or an array of `{ "type": "text", "text": "..." }` parts. Image, audio and file parts return `400 unsupported_content`.
+
+A `system` message sets the assistant's instructions, persona and output format. Use it to tell the model who it is and how to answer.
+
+<Callout>
+  Coaade's own tools aren't available through this API, and client-side tools aren't supported in v1: sending `tools`, `functions`, `tool_choice` (other than `none`), tool messages or assistant tool calls returns `400 tools_not_supported`.
+</Callout>
+
+## Response
+
+A non-streamed response is an OpenAI `chat.completion` object.
+
+```json title="Response 200"
+{
+  "id": "chatcmpl-8d2e…",
+  "object": "chat.completion",
+  "created": 1767225600,
+  "model": "coaade-mind-1",
+  "choices": [
+    {
+      "index": 0,
+      "message": { "role": "assistant", "content": "Rows wait in silence…" },
+      "finish_reason": "stop",
+      "logprobs": null
+    }
+  ],
+  "usage": { "prompt_tokens": 18, "completion_tokens": 24, "total_tokens": 42 }
+}
+```
+
+- `finish_reason` is `stop` when the model finished, or `length` when the answer hit `max_tokens` (or another output cap). A cut answer is not continued.
+- `usage` reports the token counts for the request.
+- Each response carries an `x-request-id` header, matching the `id`. Quote it if you contact support.
+
+## Errors
+
+Errors use the OpenAI shape, so the SDKs raise their matching error classes:
+
+```json
+{
+  "error": {
+    "message": "This API key can't call models. Turn on model access for it in your Coaade API key settings, or use a key that has it.",
+    "type": "permission_error",
+    "code": "model_access_disabled"
+  }
+}
+```
+
+| Status | `code` | When |
+| --- | --- | --- |
+| 401 | `invalid_api_key` | The key is missing, malformed or unknown |
+| 403 | `model_access_disabled` | The key doesn't have the Call models permission |
+| 403 | `model_not_in_plan` | The key's plan can't use this model |
+| 404 | `model_not_found` | No such model id |
+| 400 | `tools_not_supported` | The request sent tools, tool_choice, functions or tool messages |
+| 400 | `unsupported_content` | A message had a non-text part (image, audio, file) |
+| 400 | `unsupported_parameter` | `n` was set to something other than 1 |
+| 422 | `invalid_request` | The body failed validation (a bad field or a missing one) |
+| 422 | `locality_claim` | The system prompt told the assistant to claim it runs on the user's own device |
+| 413 | `context_length_exceeded` | The conversation is too long for the model |
+| 429 | `rate_limit_exceeded` | A rate or fair-use limit was hit |
+| 429 | `model_busy` | The model is at capacity; retry shortly (see `Retry-After`) |
+| 502 | `model_error` | The model request failed |
+| 504 | `model_timeout` | The model took too long; for long answers, stream |
+| 503 | `api_models_disabled` | Model calls over the API are turned off right now |
+| 503 | `service_unavailable` | Coaade couldn't check the key or plan right now; retry |
+
+`locality_claim` stops a system prompt that instructs the assistant to tell end users their data never leaves their machine. Requests are processed on Coaade Cloud, so that statement would be inaccurate. Remove the claim, or describe data handling in your own privacy policy. See [Errors](/docs/api/errors#model-api-errors) for the full shape.
+
+## Limits
+
+- **Per-key rate limits** cap how many requests a key may send over a short window.
+- **Fair-use limits** apply per plan and model. Going too fast returns `429 rate_limit_exceeded`.
+
+When you're limited, wait and retry with backoff. Honor the `Retry-After` header when it's present. Limit numbers aren't published and may change.
+
+Billing is your subscription. Model calls over the API don't spend AI credits.
+
+## Privacy
+
+Coaade routes each call through its pipeline to the model you name and returns the answer. **Prompts and answers are never stored or logged.**
+
+The console's [Logs](https://platform.coaade.com/logs) page shows metadata only for each request made with a key: the time, the key, the model, the status, the latency and the token counts. It never holds a prompt, an answer or a request body.

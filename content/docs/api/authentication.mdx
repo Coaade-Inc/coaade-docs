@@ -11,6 +11,10 @@ description: Sign up, verify email, sign in, refresh tokens and reset passwords 
 4. Send `Authorization: Bearer <access>` on each request.
 5. **Refresh** with `POST /v1/auth/refresh` when the access token expires (after 15 minutes).
 
+<Callout>
+  Access tokens authenticate the account endpoints on these pages. The [MCP server](/docs/api/mcp-server) and [model calls](/docs/api/chat-completions) use `coaade_sk_` [API keys](/docs/api/api-keys) instead, not access tokens.
+</Callout>
+
 ## Check a password
 
 <Endpoint method="POST" path="/v1/auth/password-check" auth="none">
