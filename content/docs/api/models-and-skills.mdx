@@ -1,9 +1,9 @@
 ---
 title: Models and skills
-description: Public registries of Coaade models and skill packs.
+description: Coaade's public model and skill-pack registries, and the model ids you call through the API.
 ---
 
-Both registries are public and need no authentication.
+Both registries are public and need no authentication. For the models you call with an API key, see [Models for the API](#models-for-the-api).
 
 ## Model registry
 
@@ -60,3 +60,14 @@ curl https://api.coaade.com/v1/models/registry
 <Callout>
   The example values are illustrative. Field names match the API; call the endpoints for the current entries.
 </Callout>
+
+## Models for the API
+
+The [model API](/docs/api/chat-completions) serves these models. Call them by id with an API key that has **Call models** on. `GET /v1/models` (which needs that key, and is not the public `/v1/models/registry` above) returns the ones the key's plan can use.
+
+| Model id | Name | Plans |
+| --- | --- | --- |
+| `coaade-mind-1` | Coaade Mind 1.0 | All plans |
+| `coaade-code-2` | Coaade Code 2.0 | Paid plans (Pro, Team, Enterprise) |
+
+`coaade-mind-1.0` and `coaade-code-2.0` are accepted as aliases, and responses echo the short id. See [Call models](/docs/api/chat-completions) for requests, parameters and errors.

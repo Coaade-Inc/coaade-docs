@@ -3,7 +3,7 @@ title: API overview
 description: Base URL, authentication, request format, rate limits and CORS for the Coaade Cloud API.
 ---
 
-The Coaade Cloud API is the REST API behind coaade.com, the Cloud IDE, the Desktop App and the CLI. Use it to sign users in, read and change their plan, manage API keys and team seats, and read usage.
+The Coaade Cloud API is the REST API behind coaade.com, the Cloud IDE, the Desktop App and the CLI. Use it to sign users in, read and change their plan, manage API keys and team seats, read usage, and [call Coaade models](/docs/api/chat-completions) with an API key.
 
 ## Base URL
 
@@ -77,4 +77,5 @@ curl https://api.coaade.com/health
 | [Usage](/docs/api/usage) | Live quotas and monthly summaries |
 | [Team licenses](/docs/api/team-licenses) | Team seats |
 | [Models and skills](/docs/api/models-and-skills) | Public model and skill-pack registries |
+| [Call models](/docs/api/chat-completions) | `POST /v1/chat/completions`, `GET /v1/models`: call Coaade models with an API key (OpenAI-compatible) |
 | [MCP server](/docs/api/mcp-server) | `POST /mcp`: 57 tools for MCP clients, with Sign in with Coaade (OAuth 2.1) or an API key |

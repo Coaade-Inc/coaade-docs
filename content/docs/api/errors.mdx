@@ -16,6 +16,8 @@ Some errors add fields. For example, `KEY_LIMIT_REACHED` includes `limit` and `u
 
 Branch on `error`, not on `message`; messages may change.
 
+The [model API](/docs/api/chat-completions) uses a different, OpenAI-compatible error shape. See [Model API errors](#model-api-errors).
+
 ## Status codes
 
 | Status | Meaning |
@@ -60,6 +62,22 @@ Branch on `error`, not on `message`; messages may change.
 | `OWNER_SEAT` | 422 | The owner already has a seat |
 | `SEAT_NOT_FOUND` | 404 | The seat doesn't exist |
 | `NOT_A_MEMBER` | 404 | You aren't on a team |
+
+## Model API errors
+
+The [model API](/docs/api/chat-completions) (`POST /v1/chat/completions` and `GET /v1/models`) uses OpenAI's error shape instead, so the OpenAI SDKs raise their matching error classes. The `message`, `type` and `code` are nested under `error`:
+
+```json
+{
+  "error": {
+    "message": "The model \"gpt-4o\" does not exist. Available models: coaade-code-2, coaade-mind-1.",
+    "type": "not_found_error",
+    "code": "model_not_found"
+  }
+}
+```
+
+`type` is one of `authentication_error`, `permission_error`, `not_found_error`, `invalid_request_error`, `rate_limit_error` or `server_error`. Branch on `code`. The [Call models](/docs/api/chat-completions#errors) page lists every code with its status.
 
 ## Handling expired tokens
 

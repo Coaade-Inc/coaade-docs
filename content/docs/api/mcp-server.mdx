@@ -92,12 +92,25 @@ Clients can revoke tokens with `POST /oauth/revoke` (RFC 7009).
 
 ## Key scopes
 
+An API key's **MCP access** (its `scope`) decides what the MCP server offers it:
+
 | Key scope | OAuth scope | Tools offered |
 | --- | --- | --- |
 | `full` (default) | `mcp:full` | All tools |
 | `read` | `mcp:read` | Only tools that don't change anything. `run_sql` accepts only `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, `VALUES` and `TABLE` statements. |
+| `none` | — | None. The server refuses the key (see below). |
 
-Keys created before scopes existed are `full`.
+Keys created before scopes existed are `full`. A key's separate **Call models** permission doesn't change what MCP offers; see [API keys](/docs/api/api-keys#permissions).
+
+### A key with MCP access off
+
+A key whose MCP access is **Off** (`scope: "none"`) was made for [model calls](/docs/api/chat-completions) only. `POST /mcp` logs the request, then refuses it with `403` and a JSON-RPC error (code `-32003`):
+
+```json
+{ "jsonrpc": "2.0", "error": { "code": -32003, "message": "This API key has no MCP access…" }, "id": null }
+```
+
+Connect with a key that has Full or Read-only MCP access, or turn MCP access on for this key.
 
 ## Plans
 
