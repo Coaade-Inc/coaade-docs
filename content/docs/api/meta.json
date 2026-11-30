@@ -17,6 +17,7 @@
     "models-and-skills",
     "---Model calls---",
     "chat-completions",
+    "usage-alerts",
     "---MCP---",
     "mcp-server"
   ]
