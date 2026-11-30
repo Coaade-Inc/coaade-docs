@@ -77,7 +77,39 @@ The [model API](/docs/api/chat-completions) (`POST /v1/chat/completions` and `GE
 }
 ```
 
-`type` is one of `authentication_error`, `permission_error`, `not_found_error`, `invalid_request_error`, `rate_limit_error` or `server_error`. Branch on `code`. The [Call models](/docs/api/chat-completions#errors) page lists every code with its status.
+`type` is one of `authentication_error`, `permission_error`, `not_found_error`, `invalid_request_error`, `rate_limit_error` or `server_error`. An error about one field of the request also has `param`, naming it. Branch on `code`. The [Call models](/docs/api/chat-completions#errors) page lists every code with its status.
+
+### Tool calling
+
+A request with [tools](/docs/api/chat-completions#tool-calling) that fails one of these checks gets `400 invalid_tools`, with `param` naming the field:
+
+```json
+{
+  "error": {
+    "message": "messages[2].tool_call_id is \"call_x\", which is not one of the tool calls in messages[1].",
+    "type": "invalid_request_error",
+    "param": "messages[2].tool_call_id",
+    "code": "invalid_tools"
+  }
+}
+```
+
+| Check | `param` |
+| --- | --- |
+| `tools` is an array of at most 128 tools, at most 200,000 characters as JSON | `tools` |
+| Each tool is `{ "type": "function", "function": { ... } }` | `tools[i]`, `tools[i].type`, `tools[i].function` |
+| A name is 1 to 64 letters, digits, underscores or dashes, different for each tool | `tools[i].function.name` |
+| `description` is a string | `tools[i].function.description` |
+| `parameters` is a JSON Schema object with `"type": "object"`, or has no type | `tools[i].function.parameters` |
+| `tool_choice` is `"auto"`, `"none"`, `"required"` or a function in `tools`; `"required"` needs tools | `tool_choice` |
+| `parallel_tool_calls` is `true` or `false` | `parallel_tool_calls` |
+| An assistant message's `tool_calls` is an array of calls, each with an `id` of its own, `type` `"function"`, a valid name and `arguments` that are a JSON object, as a string | `messages[i].tool_calls[j]` and its fields |
+| A `tool` message has a `tool_call_id` | `messages[i].tool_call_id` |
+| A `tool` message follows the assistant message whose call it answers, with only other tool messages between | `messages[i]` |
+| Its `tool_call_id` is one of that message's calls, answered once | `messages[i].tool_call_id` |
+| Every call has its tool message before the next user or assistant message | `messages[i].tool_calls` |
+
+`functions`, `function_call` and `function` messages, the older form of tools, get `400 unsupported_parameter`: send `tools` and `tool` messages instead.
 
 ## Handling expired tokens
 

@@ -246,7 +246,10 @@ The model's thinking is never returned; you get only the final answer. Other mod
 <TypeTable
   type={{
     model: { type: 'string', description: 'The model id: coaade-mind-1 or coaade-code-2.', required: true },
-    messages: { type: 'Message[]', description: 'The conversation, in order, ending with a user message.', required: true },
+    messages: { type: 'Message[]', description: 'The conversation, in order, ending with a user message or with the tool messages that answer the last tool calls.', required: true },
+    tools: { type: 'Tool[]', description: 'Functions the model may call: up to 128. See Tool calling.' },
+    tool_choice: { type: '"auto" | "none" | "required" | { type: "function", function: { name } }', description: 'Whether the model may, must or must not call a tool, or which one it calls. Default auto when tools are given.', default: '"auto"' },
+    parallel_tool_calls: { type: 'boolean', description: 'false allows at most one tool call per reply. Default true.', default: 'true' },
     temperature: { type: 'number', description: 'Sampling temperature, 0 to 2. Higher is more random.' },
     max_tokens: { type: 'integer', description: 'The most tokens one call may generate. A hard cap: an answer that reaches it stops with finish_reason "length" and is not continued.' },
     max_completion_tokens: { type: 'integer', description: 'Sets the same cap as max_tokens. Used in place of max_tokens when both are sent.' },
@@ -256,12 +259,12 @@ The model's thinking is never returned; you get only the final answer. Other mod
   }}
 />
 
-Each message is `{ "role": "...", "content": "..." }`. Roles are `system`, `user` and `assistant`. A `developer` message is also accepted and treated like a `system` message. `content` is text: a string, or an array of `{ "type": "text", "text": "..." }` parts. Image, audio and file parts return `400 unsupported_content`.
+Each message is `{ "role": "...", "content": "..." }`. Roles are `system`, `user`, `assistant` and `tool`. A `developer` message is also accepted and treated like a `system` message. `content` is text: a string, or an array of `{ "type": "text", "text": "..." }` parts. Image, audio and file parts return `400 unsupported_content`. An `assistant` message can carry `tool_calls`, and a `tool` message carries the `tool_call_id` it answers: see [Tool calling](#tool-calling).
 
 A `system` message sets the assistant's instructions, persona and output format. Use it to tell the model who it is and how to answer.
 
 <Callout>
-  Coaade's own tools aren't available through this API, and client-side tools aren't supported in v1: sending `tools`, `functions`, `tool_choice` (other than `none`), tool messages or assistant tool calls returns `400 tools_not_supported`.
+  The model calls only the tools you define in `tools`, and your code runs them. Coaade's own tools, such as web search, aren't available through this API.
 </Callout>
 
 ## Response
@@ -286,14 +289,443 @@ A non-streamed response is a `chat.completion` object. `choices` holds one choic
 }
 ```
 
-- `finish_reason` is `stop` when the model finished, or `length` when the answer hit `max_tokens` (or another output cap). A cut answer is not continued.
+- `finish_reason` is `stop` when the model finished, `tool_calls` when it asks you to call tools (see [Tool calling](#tool-calling)), or `length` when the answer hit `max_tokens` (or another output cap). A cut answer is not continued.
 - `usage` reports the token counts for the request.
 - `created` is a Unix timestamp in seconds. `logprobs` is always `null`.
 - Each response carries an `x-request-id` header, matching the `id`. Quote it if you contact support.
 
+## Tool calling
+
+Give the model functions it can call, such as a weather lookup or a database query. Describe each one in `tools`. When the model wants to use one, the reply carries `tool_calls` instead of an answer (or with a short one), and `finish_reason` is `tool_calls`.
+
+Coaade never runs a tool. Your code runs the call, sends the result back in a `tool` message, and calls the API again. Both `coaade-mind-1` and `coaade-code-2` take tools.
+
+### The tool loop
+
+<Steps>
+<Step>
+
+Send the conversation with your `tools`.
+
+</Step>
+<Step>
+
+If `finish_reason` is `tool_calls`, run each call in `message.tool_calls`. A call has an `id`, the function's `name` and its `arguments`: a JSON object, as a string. Parse the arguments and check them before you use them, since the model wrote them.
+
+</Step>
+<Step>
+
+Add the assistant message to the conversation as you got it, `tool_calls` included. Then add one `tool` message per call: `{ "role": "tool", "tool_call_id": "<the call's id>", "content": "<the result, as text>" }`.
+
+</Step>
+<Step>
+
+Call the API again with the same `tools`. Repeat until `finish_reason` is `stop`. Give the loop a step limit, so a model that keeps calling tools can't run it forever.
+
+</Step>
+</Steps>
+
+Every call needs its own `tool` message, after the assistant message that made it and before the next `user` or `assistant` message. The tool messages for one reply can come in any order. A reply only calls tools you defined, and its arguments are exactly what the model wrote. A reply cut off by `max_tokens` (`finish_reason` `length`) may hold a call with incomplete arguments: don't send that one back, raise `max_tokens` and ask again.
+
+### Defining tools
+
+```json
+{
+  "type": "function",
+  "function": {
+    "name": "get_weather",
+    "description": "Get the current weather in a city.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "city": { "type": "string", "description": "The city, such as Paris" }
+      },
+      "required": ["city"]
+    }
+  }
+}
+```
+
+- `name`: 1 to 64 letters, digits, underscores or dashes, different for each tool.
+- `description`: what the tool does and when to use it. The model reads it to decide.
+- `parameters`: a JSON Schema for the arguments object, with `"type": "object"`. Leave it out for a tool that takes no arguments.
+- A request takes up to 128 tools, and the `tools` array may be at most 200,000 characters as JSON. Tool definitions count toward the model's context, like the messages.
+
+`tool_choice` controls whether the model calls a tool:
+
+| Value | Effect |
+| --- | --- |
+| `"auto"` | Default. The model decides. |
+| `"required"` | The model calls at least one tool. |
+| `"none"` | The model answers without calling a tool. |
+| `{ "type": "function", "function": { "name": "get_weather" } }` | The model calls that tool. |
+
+A reply can call several tools at once. Set `parallel_tool_calls` to `false` for at most one call per reply.
+
+### Example
+
+The first request offers the tool:
+
+<Tabs items={['curl', 'Python', 'JavaScript']}>
+<Tab value="curl">
+
+```bash
+curl https://api.coaade.com/v1/chat/completions \
+  -H "Authorization: Bearer $COAADE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "coaade-mind-1",
+    "messages": [{ "role": "user", "content": "What is the weather in Paris?" }],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get the current weather in a city.",
+          "parameters": {
+            "type": "object",
+            "properties": { "city": { "type": "string", "description": "The city, such as Paris" } },
+            "required": ["city"]
+          }
+        }
+      }
+    ]
+  }'
+```
+
+The reply asks for the call:
+
+```json title="Response 200"
+{
+  "id": "chatcmpl-8d2e…",
+  "object": "chat.completion",
+  "created": 1767225600,
+  "model": "coaade-mind-1",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_Qm3T8xVf2LhK9pW1sR4yZc6N",
+            "type": "function",
+            "function": { "name": "get_weather", "arguments": "{\"city\": \"Paris\"}" }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls",
+      "logprobs": null
+    }
+  ],
+  "usage": { "prompt_tokens": 96, "completion_tokens": 18, "total_tokens": 114 }
+}
+```
+
+Run the call, then send the conversation back with the assistant message and the result:
+
+```bash
+curl https://api.coaade.com/v1/chat/completions \
+  -H "Authorization: Bearer $COAADE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "coaade-mind-1",
+    "messages": [
+      { "role": "user", "content": "What is the weather in Paris?" },
+      {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_Qm3T8xVf2LhK9pW1sR4yZc6N",
+            "type": "function",
+            "function": { "name": "get_weather", "arguments": "{\"city\": \"Paris\"}" }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_Qm3T8xVf2LhK9pW1sR4yZc6N",
+        "content": "{\"temperature_c\": 18, \"sky\": \"sunny\"}"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get the current weather in a city.",
+          "parameters": {
+            "type": "object",
+            "properties": { "city": { "type": "string", "description": "The city, such as Paris" } },
+            "required": ["city"]
+          }
+        }
+      }
+    ]
+  }'
+```
+
+This time `finish_reason` is `stop`, and `message.content` holds the answer.
+
+</Tab>
+<Tab value="Python">
+
+The whole loop, with the [requests](https://pypi.org/project/requests/) package:
+
+```python
+import json
+import os
+
+import requests
+
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "get_weather",
+            "description": "Get the current weather in a city.",
+            "parameters": {
+                "type": "object",
+                "properties": {"city": {"type": "string", "description": "The city, such as Paris"}},
+                "required": ["city"],
+            },
+        },
+    }
+]
+
+
+def get_weather(city):
+    # Your own code: call a weather service, read a database, and so on.
+    return {"city": city, "temperature_c": 18, "sky": "sunny"}
+
+
+def run_tool(call):
+    args = json.loads(call["function"]["arguments"])
+    if call["function"]["name"] == "get_weather":
+        return get_weather(str(args.get("city", "")))
+    return {"error": "unknown tool"}
+
+
+messages = [{"role": "user", "content": "What is the weather in Paris?"}]
+for step in range(5):
+    response = requests.post(
+        "https://api.coaade.com/v1/chat/completions",
+        headers={"Authorization": f"Bearer {os.environ['COAADE_API_KEY']}"},
+        json={"model": "coaade-mind-1", "messages": messages, "tools": TOOLS},
+        timeout=60,
+    )
+    response.raise_for_status()
+    choice = response.json()["choices"][0]
+    message = choice["message"]
+    if choice["finish_reason"] != "tool_calls":
+        print(message["content"])
+        break
+    # The assistant message as it came, then one tool message per call.
+    messages.append(message)
+    for call in message["tool_calls"]:
+        result = run_tool(call)
+        messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result)})
+```
+
+</Tab>
+<Tab value="JavaScript">
+
+The whole loop, with the built-in `fetch` (Node.js 18 or later, as an ES module):
+
+```js
+const tools = [
+  {
+    type: 'function',
+    function: {
+      name: 'get_weather',
+      description: 'Get the current weather in a city.',
+      parameters: {
+        type: 'object',
+        properties: { city: { type: 'string', description: 'The city, such as Paris' } },
+        required: ['city'],
+      },
+    },
+  },
+];
+
+// Your own code: call a weather service, read a database, and so on.
+function getWeather(city) {
+  return { city, temperature_c: 18, sky: 'sunny' };
+}
+
+function runTool(call) {
+  const args = JSON.parse(call.function.arguments);
+  if (call.function.name === 'get_weather') return getWeather(String(args.city ?? ''));
+  return { error: 'unknown tool' };
+}
+
+const messages = [{ role: 'user', content: 'What is the weather in Paris?' }];
+for (let step = 0; step < 5; step++) {
+  const response = await fetch('https://api.coaade.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.COAADE_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ model: 'coaade-mind-1', messages, tools }),
+  });
+  if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
+
+  const { message, finish_reason } = (await response.json()).choices[0];
+  if (finish_reason !== 'tool_calls') {
+    console.log(message.content);
+    break;
+  }
+  // The assistant message as it came, then one tool message per call.
+  messages.push(message);
+  for (const call of message.tool_calls) {
+    messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(runTool(call)) });
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Streaming tool calls
+
+With `stream: true`, the calls arrive in `delta.tool_calls`, after any answer text. Each piece has the call's `index` in the reply. The first piece of a call carries its `id`, `type` and `function.name`; its `function.arguments` can come in more than one piece, so join them by `index`. Then comes a chunk with `finish_reason` `tool_calls`, the `usage` chunk if you asked for it, and `data: [DONE]`.
+
+<Tabs items={['curl', 'Python', 'JavaScript']}>
+<Tab value="curl">
+
+Send the first request of the example with `"stream": true`. The stream looks like this:
+
+```text
+data: {"id":"chatcmpl-8d2e…","object":"chat.completion.chunk","created":1767225600,"model":"coaade-mind-1","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-8d2e…","object":"chat.completion.chunk","created":1767225600,"model":"coaade-mind-1","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_Qm3T8xVf2LhK9pW1sR4yZc6N","type":"function","function":{"name":"get_weather","arguments":"{\"city\": \"Paris\"}"}}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-8d2e…","object":"chat.completion.chunk","created":1767225600,"model":"coaade-mind-1","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}
+
+data: [DONE]
+```
+
+</Tab>
+<Tab value="Python">
+
+```python
+import json
+import os
+
+import requests
+
+with requests.post(
+    "https://api.coaade.com/v1/chat/completions",
+    headers={"Authorization": f"Bearer {os.environ['COAADE_API_KEY']}"},
+    json={
+        "model": "coaade-mind-1",
+        "messages": [{"role": "user", "content": "What is the weather in Paris?"}],
+        "tools": TOOLS,  # as in the example above
+        "stream": True,
+    },
+    stream=True,
+    timeout=60,
+) as response:
+    response.raise_for_status()
+    calls = {}
+    for line in response.iter_lines():
+        # Skip blank lines, keep-alive comments and the end marker.
+        if not line.startswith(b"data: ") or line == b"data: [DONE]":
+            continue
+        chunk = json.loads(line.removeprefix(b"data: "))
+        if "error" in chunk:
+            raise RuntimeError(chunk["error"]["message"])
+        for choice in chunk["choices"]:
+            delta = choice["delta"]
+            print(delta.get("content") or "", end="", flush=True)
+            # A call can come in pieces: join them by index.
+            for piece in delta.get("tool_calls", []):
+                call = calls.setdefault(piece["index"], {"id": "", "name": "", "arguments": ""})
+                call["id"] = piece.get("id") or call["id"]
+                call["name"] = piece.get("function", {}).get("name") or call["name"]
+                call["arguments"] += piece.get("function", {}).get("arguments") or ""
+
+# Run these as in the loop above. To send them back, add an assistant message with
+# "tool_calls": [{"id": ..., "type": "function", "function": {"name": ..., "arguments": ...}}].
+for call in calls.values():
+    print(call["id"], call["name"], call["arguments"])
+```
+
+</Tab>
+<Tab value="JavaScript">
+
+```js
+const response = await fetch('https://api.coaade.com/v1/chat/completions', {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${process.env.COAADE_API_KEY}`,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    model: 'coaade-mind-1',
+    messages: [{ role: 'user', content: 'What is the weather in Paris?' }],
+    tools, // as in the example above
+    stream: true,
+  }),
+});
+if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
+
+const calls = [];
+const decoder = new TextDecoder();
+let buffer = '';
+for await (const bytes of response.body) {
+  buffer += decoder.decode(bytes, { stream: true });
+  const lines = buffer.split('\n');
+  buffer = lines.pop(); // an unfinished line waits for the next read
+  for (const line of lines) {
+    // Skip blank lines, keep-alive comments and the end marker.
+    if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;
+    const chunk = JSON.parse(line.slice('data: '.length));
+    if (chunk.error) throw new Error(chunk.error.message);
+    for (const { delta } of chunk.choices) {
+      process.stdout.write(delta.content ?? '');
+      // A call can come in pieces: join them by index.
+      for (const piece of delta.tool_calls ?? []) {
+        const call = (calls[piece.index] ??= { id: '', name: '', arguments: '' });
+        call.id = piece.id ?? call.id;
+        call.name = piece.function?.name ?? call.name;
+        call.arguments += piece.function?.arguments ?? '';
+      }
+    }
+  }
+}
+
+// Run these as in the loop above. To send them back, add an assistant message with
+// tool_calls: [{ id, type: 'function', function: { name, arguments } }].
+for (const call of calls) console.log(call.id, call.name, call.arguments);
+```
+
+</Tab>
+</Tabs>
+
+### Tool calling errors
+
+A tools request that fails a check gets `400 invalid_tools`, with `param` naming the field:
+
+```json
+{
+  "error": {
+    "message": "tools[0].function.name must be 1 to 64 letters, digits, underscores or dashes.",
+    "type": "invalid_request_error",
+    "param": "tools[0].function.name",
+    "code": "invalid_tools"
+  }
+}
+```
+
+See [Errors](/docs/api/errors#tool-calling) for every check.
+
 ## Errors
 
-An error response has a non-2xx status and a JSON body with an `error` object: a human-readable `message`, the error's `type` and a machine-readable `code`. Branch on `code`.
+An error response has a non-2xx status and a JSON body with an `error` object: a human-readable `message`, the error's `type` and a machine-readable `code`. An error about one field of the request also has `param`, naming it, such as `tools[0].function.name`. Branch on `code`.
 
 ```json
 {
@@ -311,9 +743,10 @@ An error response has a non-2xx status and a JSON body with an `error` object: a
 | 403 | `model_access_disabled` | The key doesn't have the Call models permission |
 | 403 | `model_not_in_plan` | The key's plan can't use this model |
 | 404 | `model_not_found` | No such model id |
-| 400 | `tools_not_supported` | The request sent tools, tool_choice, functions or tool messages |
+| 400 | `invalid_tools` | A tool, `tool_choice`, `parallel_tool_calls`, an assistant message's `tool_calls` or a `tool` message is invalid. `param` names the field |
+| 400 | `tools_not_supported` | The model can't call tools |
 | 400 | `unsupported_content` | A message had a non-text part (image, audio, file) |
-| 400 | `unsupported_parameter` | `n` was set to something other than 1 |
+| 400 | `unsupported_parameter` | `n` was set to something other than 1, or the request used `functions`, `function_call` or `function` messages (send `tools` and `tool` messages instead) |
 | 422 | `invalid_request` | The body failed validation (a bad field or a missing one) |
 | 422 | `locality_claim` | The system prompt told the assistant to claim it runs on the user's own device |
 | 413 | `context_length_exceeded` | The conversation is too long for the model |
@@ -339,4 +772,4 @@ Billing is your subscription. Model calls over the API don't spend AI credits.
 
 Coaade routes each call through its pipeline to the model you name and returns the answer. **Prompts and answers are never stored or logged.**
 
-The console's [Logs](https://platform.coaade.com/logs) page shows metadata only for each request made with a key: the time, the key, the model, the status, the latency and the token counts. It never holds a prompt, an answer or a request body.
+The console's [Logs](https://platform.coaade.com/logs) page shows metadata only for each request made with a key: the time, the key, the model, the status, the latency and the token counts. It never holds a prompt, an answer or a request body, so no tool definition, tool call or tool result either.
