@@ -723,6 +723,17 @@ A tools request that fails a check gets `400 invalid_tools`, with `param` naming
 
 See [Errors](/docs/api/errors#tool-calling) for every check.
 
+### Try tools with MCP servers in the Workbench
+
+In the console's [Workbench](https://platform.coaade.com/workbench), you can connect your remote MCP servers and watch the model call their tools step by step. Pick a server you set up in coaade.com **Settings → Plugins**, or add one by its https URL, with an API key header if it needs one, or its OAuth sign-in. Coaade calls the server for you, and each call shows with its arguments, its result and how long it took.
+
+- A tool the server marks read-only runs straight away. Any other call waits until you click **Approve** or **Deny**. With **Run tools without asking** on, calls run without waiting, except tools the server marks destructive.
+- A run makes up to 10 model calls and 20 tool calls in 5 minutes. One tool call has 20 seconds, and a long result is cut at 16,000 characters.
+- Runs are metered like any other Workbench run. The tool calls themselves cost nothing.
+- Header values and sign-in tokens stay encrypted with Coaade and never come back to the browser. Logs keep metadata only: never a tool's arguments or results.
+
+This happens only in the Workbench. The API never calls an MCP server or runs a tool: **Get code** shows the same request with the servers' tools as function tools, and your code runs the calls the model makes, as in [the tool loop](#the-tool-loop).
+
 ## Errors
 
 An error response has a non-2xx status and a JSON body with an `error` object: a human-readable `message`, the error's `type` and a machine-readable `code`. An error about one field of the request also has `param`, naming it, such as `tools[0].function.name`. Branch on `code`.
