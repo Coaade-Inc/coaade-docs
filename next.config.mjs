@@ -9,13 +9,14 @@ const config = {
   trailingSlash: true,
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
-  // Keep the production build under ~1 GB so it fits small build machines (Coaade workspaces have 2 GB).
-  // Together with `next build --webpack` and the heap cap in package.json, this takes the build from
-  // about 4.7 GB to about 0.7 GB of memory.
+  // Keep the production build inside a 2 GB Coaade workspace, where the project's own files (node_modules
+  // included, about 0.8 GB) count toward the 2 GB too. With `next build --webpack` and the heap cap in
+  // package.json: one page worker, webpack's memory optimizations, and each compiler in its own worker
+  // process, which exits and frees its memory before the pages are generated. Peak: about 1.9 GB in all.
   experimental: {
     cpus: 1,
     webpackMemoryOptimizations: true,
-    webpackBuildWorker: false,
+    webpackBuildWorker: true,
   },
 };
 
