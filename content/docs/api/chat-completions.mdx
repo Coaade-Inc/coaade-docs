@@ -727,7 +727,7 @@ See [Errors](/docs/api/errors#tool-calling) for every check.
 
 In the console's [Workbench](https://platform.coaade.com/workbench), you can connect your remote MCP servers and watch the model call their tools step by step. Pick a server you set up in coaade.com **Settings → Plugins**, or add one by its https URL, with an API key header if it needs one, or its OAuth sign-in. Coaade calls the server for you, and each call shows with its arguments, its result and how long it took.
 
-- A tool the server marks read-only runs straight away. Any other call waits until you click **Approve** or **Deny**. With **Run tools without asking** on, calls run without waiting, except tools the server marks destructive.
+- By default every call waits until you click **Approve** or **Deny**. A server's read-only and destructive labels are the server's own claim, so they don't decide on their own. Turn on a server's **Run tools this server marks read-only without asking** switch to run the tools it marks read-only without waiting. The global **Run tools without asking** switch runs every call without waiting — including tools that change data — except ones the server marks destructive, which always ask.
 - A run makes up to 10 model calls and 20 tool calls in 5 minutes. One tool call has 20 seconds, and a long result is cut at 16,000 characters.
 - Runs are metered like any other Workbench run. The tool calls themselves cost nothing.
 - Header values and sign-in tokens stay encrypted with Coaade and never come back to the browser. Logs keep metadata only: never a tool's arguments or results.
