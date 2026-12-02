@@ -9,16 +9,3 @@ export function CoaadeMark({ className = 'size-6' }: { className?: string }) {
     </svg>
   );
 }
-
-/** Wordmark used in the navigation bar */
-export function CoaadeLogo() {
-  return (
-    <span className="flex items-center gap-1">
-      <CoaadeMark className="size-7 text-[#7C3AED] dark:text-[#a78bfa]" />
-      <span className="text-[17px] font-bold tracking-tight">coaade</span>
-      <span className="ml-1.5 rounded-md border border-fd-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-fd-muted-foreground">
-        docs
-      </span>
-    </span>
-  );
-}
