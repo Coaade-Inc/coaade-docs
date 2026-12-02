@@ -18,6 +18,7 @@
     "---Model calls---",
     "chat-completions",
     "usage-alerts",
+    "prompt-library",
     "---MCP---",
     "mcp-server"
   ]
