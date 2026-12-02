@@ -3,58 +3,75 @@
 @import 'fumadocs-ui/css/preset.css';
 
 /*
-  Coaade docs theme.
-  Light mode uses the coaade.com "v2" cream palette; dark mode is a warm near-black.
-  The brand accent is Coaade purple (#7C3AED).
+  Coaade docs theme: the coaade.com "v2" design (src/app/v2/v2.css in coaade.com-frontend).
+  Light is the default. The docs framework's colours (--color-fd-*) are mapped onto the v2 tokens,
+  so its sidebar, search, callouts and code blocks match the site.
 */
 
 @theme {
-  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-satoshi), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-pixel: var(--font-press-start), var(--font-jetbrains-mono), monospace;
+}
 
-  --color-brand: #7c3aed;
-  --color-brand-soft: #ede5fd;
-
-  --color-fd-background: #f1ece4;
-  --color-fd-foreground: #1a1a1a;
-  --color-fd-muted: #ebe5dc;
-  --color-fd-muted-foreground: #5c5650;
-  --color-fd-popover: #faf7f2;
-  --color-fd-popover-foreground: #1a1a1a;
-  --color-fd-card: #faf7f2;
-  --color-fd-card-foreground: #1a1a1a;
-  --color-fd-border: #e0d7cb;
-  --color-fd-primary: #7c3aed;
-  --color-fd-primary-foreground: #ffffff;
-  --color-fd-secondary: #ebe5dc;
-  --color-fd-secondary-foreground: #1a1a1a;
-  --color-fd-accent: #e6ddd0;
-  --color-fd-accent-foreground: #1a1a1a;
-  --color-fd-ring: #7c3aed;
-  --color-fd-overlay: hsla(30, 20%, 10%, 0.25);
+/* ─── v2 tokens (coaade.com) ─── */
+:root {
+  --v2-bg: #f1ece4;
+  --v2-bg-alt: #ebe5dc;
+  --v2-card: #faf7f2;
+  --v2-card-hover: #f5f1ea;
+  --v2-border: #e5ddd3;
+  --v2-border-light: #d9d0c4;
+  --v2-text: #1a1a1a;
+  --v2-text-secondary: #2d2a26;
+  --v2-text-muted: #5c5650;
+  --v2-text-dim: #8c8479;
+  --v2-tag-bg: #fff2d5;
+  --v2-tag-border: #eeddad;
+  --v2-tag-text: #333231;
+  --v2-grid-line: rgba(0, 0, 0, 0.012);
+  --v2-purple: #7c3aed;
 }
 
 .dark {
-  --color-brand: #a78bfa;
-  --color-brand-soft: #241a3a;
+  --v2-bg: #0f0e0d;
+  --v2-bg-alt: #161514;
+  --v2-card: #171615;
+  --v2-card-hover: #1d1c1a;
+  --v2-border: #2a2825;
+  --v2-border-light: #3a3733;
+  --v2-text: #ece8e2;
+  --v2-text-secondary: #d6d1c9;
+  --v2-text-muted: #a39d94;
+  --v2-text-dim: #7d776e;
+  --v2-tag-bg: #2a2416;
+  --v2-tag-border: #4a3f22;
+  --v2-tag-text: #eadfbf;
+  --v2-grid-line: rgba(255, 255, 255, 0.018);
+  --v2-purple: #a78bfa;
+}
 
-  --color-fd-background: #0f0e0d;
-  --color-fd-foreground: #ece8e2;
-  --color-fd-muted: #1a1917;
-  --color-fd-muted-foreground: #a39d94;
-  --color-fd-popover: #161514;
-  --color-fd-popover-foreground: #ece8e2;
-  --color-fd-card: #161514;
-  --color-fd-card-foreground: #ece8e2;
-  --color-fd-border: #2a2825;
-  --color-fd-primary: #a78bfa;
-  --color-fd-primary-foreground: #0f0e0d;
-  --color-fd-secondary: #1f1d1b;
-  --color-fd-secondary-foreground: #ece8e2;
-  --color-fd-accent: #24221f;
-  --color-fd-accent-foreground: #ece8e2;
-  --color-fd-ring: #a78bfa;
-  --color-fd-overlay: hsla(0, 0%, 0%, 0.5);
+/* ─── The docs framework's colours, from the v2 tokens ─── */
+:root,
+.dark {
+  --color-fd-background: var(--v2-bg);
+  --color-fd-foreground: var(--v2-text);
+  --color-fd-muted: var(--v2-bg-alt);
+  --color-fd-muted-foreground: var(--v2-text-muted);
+  --color-fd-popover: var(--v2-card);
+  --color-fd-popover-foreground: var(--v2-text);
+  --color-fd-card: var(--v2-card);
+  --color-fd-card-foreground: var(--v2-text);
+  --color-fd-border: var(--v2-border);
+  /* coaade.com's accent is near-black ink, not purple; purple is only the logo mark */
+  --color-fd-primary: var(--v2-text);
+  --color-fd-primary-foreground: var(--v2-card);
+  --color-fd-secondary: var(--v2-bg-alt);
+  --color-fd-secondary-foreground: var(--v2-text);
+  --color-fd-accent: var(--v2-card-hover);
+  --color-fd-accent-foreground: var(--v2-text);
+  --color-fd-ring: var(--v2-text-dim);
+  --color-fd-overlay: hsla(30, 20%, 10%, 0.25);
 }
 
 html {
@@ -67,40 +84,319 @@ html > body[data-scroll-locked] {
 }
 
 body {
-  font-feature-settings: 'ss01', 'cv11';
+  background-color: var(--v2-bg);
+  color: var(--v2-text);
+  font-size: 15px;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  /* The subtle 60px grid behind every coaade.com page */
+  background-image:
+    linear-gradient(var(--v2-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--v2-grid-line) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Very subtle scanlines, as on coaade.com */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 4px, rgba(0, 0, 0, 0.003) 4px, rgba(0, 0, 0, 0.003) 8px);
+  z-index: 9999;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--v2-border) var(--v2-bg);
+}
+
+::selection {
+  background: var(--v2-text);
+  color: var(--v2-card);
 }
 
 h1,
 h2,
 h3,
-h4 {
+h4,
+h5,
+h6 {
+  font-family: var(--font-satoshi), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--v2-text);
+}
+
+/* Pixel cursors, as on coaade.com (not on touch screens) */
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M1 1 L1 13 L4.5 9.5 L7 14 L9 13 L6.5 8.5 L11 8.5 Z' fill='%23111' stroke='%23f1ece4' stroke-width='0.8'/%3E%3C/svg%3E") 1 1, auto;
+  }
+  a,
+  button,
+  [role='button'],
+  summary,
+  label[for] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M5.5 0 L5.5 5 L3.5 5 L3.5 6.5 L5.5 6.5 L5.5 9 L3.5 9 L3.5 10.5 L5.5 10.5 L5.5 15 L7 15 L7 10.5 L9 10.5 L9 15 L10.5 15 L10.5 10.5 L12.5 10.5 L12.5 9 L10.5 9 L10.5 6.5 L12.5 6.5 L12.5 5 L10.5 5 L10.5 0 L9 0 L9 5 L7 5 L7 0 Z M7 6.5 L9 6.5 L9 9 L7 9 Z' fill='%23111'/%3E%3C/svg%3E") 8 8, pointer;
+  }
+  input,
+  textarea,
+  [contenteditable='true'],
+  pre,
+  code {
+    cursor: text;
+  }
+}
+
+/* ─── v2 components ─── */
+
+.font-pixel {
+  font-family: var(--font-pixel);
+}
+
+/* Pixel-font tag (coaade.com .v2-tag) */
+.v2-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 8px;
+  line-height: 1.4;
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--v2-tag-border);
+  background: var(--v2-tag-bg);
+  color: var(--v2-tag-text);
+  border-radius: 4px;
+}
+
+.v2-card {
+  background: var(--v2-card);
+  border: 1px solid var(--v2-border);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.v2-card:hover {
+  background: var(--v2-card-hover);
+  border-color: var(--v2-border-light);
+}
+
+.v2-btn,
+.v2-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.v2-btn {
+  background: var(--v2-text);
+  color: var(--v2-card);
+  border: 1px solid var(--v2-text);
+}
+
+.v2-btn:hover {
+  background: var(--v2-text-secondary);
+  border-color: var(--v2-text-secondary);
+}
+
+.v2-btn-outline {
+  background: transparent;
+  color: var(--v2-text);
+  border: 1px solid var(--v2-border-light);
+}
+
+.v2-btn-outline:hover {
+  background: var(--v2-text);
+  color: var(--v2-card);
+  border-color: var(--v2-text);
+}
+
+.v2-section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--v2-border), transparent);
+  margin: 0 auto;
+  max-width: 80%;
+}
+
+/* Small square bullet used in coaade.com lists */
+.v2-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  background: var(--v2-text);
+}
+
+/* Text link with an underline that goes away on hover (coaade.com body links) */
+.v2-link {
+  color: var(--v2-text);
+  border-bottom: 1px solid var(--v2-text);
+  transition: border-color 0.15s ease;
+}
+
+.v2-link:hover {
+  border-color: transparent;
+}
+
+/* ─── The docs pages, in the coaade.com style ─── */
+
+/* Room for the fixed 56px site navbar */
+#nd-docs-layout {
+  --fd-banner-height: 3.5rem;
+  padding-top: 3.5rem;
+}
+
+/* Sidebar: no panel of its own, on the page background like coaade.com's docs */
+#nd-sidebar {
+  background: transparent;
+  border-color: var(--v2-border);
+  --color-fd-muted: var(--v2-bg-alt);
+  --color-fd-secondary: var(--v2-card);
+  --color-fd-muted-foreground: var(--v2-text-muted);
+}
+
+/* Sidebar items: muted text, ink when active, no tinted pill */
+#nd-sidebar a[data-active='true'],
+#nd-sidebar button[data-active='true'] {
+  background: var(--v2-card);
+  color: var(--v2-text);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--v2-border);
+}
+
+#nd-sidebar a:not([data-active='true']):hover,
+#nd-sidebar button:not([data-active='true']):hover {
+  background: var(--v2-card-hover);
+  color: var(--v2-text);
+}
+
+/* Sidebar section headings ("---Overview---") as small uppercase labels. They are the only <p> with an inline style. */
+#nd-sidebar p[style] {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--v2-text-dim);
+  font-weight: 500;
+}
+
+/* Page title and description */
+#nd-page h1 {
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-/* Subtle grid behind the landing page, as on coaade.com */
-.coaade-grid {
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--color-fd-foreground) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--color-fd-foreground) 4%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+.prose :where(h2, h3, h4) {
+  font-weight: 700;
 }
 
-/* Small uppercase label used above headings */
-.coaade-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-fd-muted-foreground);
+.prose :where(h2, h3, h4) a {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
 }
 
-/* Prose tables: tighter and easier to scan */
+/* Body copy: coaade.com uses muted body text with ink headings, links and bold */
+.prose {
+  --tw-prose-body: var(--v2-text-muted);
+  --tw-prose-headings: var(--v2-text);
+  --tw-prose-lead: var(--v2-text-muted);
+  --tw-prose-links: var(--v2-text);
+  --tw-prose-bold: var(--v2-text);
+  --tw-prose-counters: var(--v2-text-dim);
+  --tw-prose-bullets: var(--v2-text);
+  --tw-prose-hr: var(--v2-border);
+  --tw-prose-quotes: var(--v2-text);
+  --tw-prose-quote-borders: var(--v2-border-light);
+  --tw-prose-captions: var(--v2-text-dim);
+  --tw-prose-code: var(--v2-text);
+  --tw-prose-th-borders: var(--v2-border);
+  --tw-prose-td-borders: var(--v2-border);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.prose :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *)) {
+  text-decoration: none;
+  border-bottom: 1px solid var(--v2-text);
+  font-weight: 400;
+  transition: border-color 0.15s ease;
+}
+
+.prose :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *)):hover {
+  border-color: transparent;
+}
+
+/* Square bullets, as on coaade.com */
+.prose :where(ul > li):not(:where([class~='not-prose'], [class~='not-prose'] *))::marker {
+  content: '■  ';
+  font-size: 0.6em;
+  color: var(--v2-text);
+}
+
+/* Inline code: thin border, no fill, like coaade.com */
+.prose :where(code):not(:where(pre code, [class~='not-prose'] *)) {
+  border: 1px solid var(--v2-border);
+  background: transparent;
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+  font-size: 0.85em;
+  font-weight: 400;
+}
+
+/* Tables: uppercase dim headers and hairline rows, like coaade.com's comparison tables */
 .prose table {
-  font-size: 0.875rem;
+  font-size: 13.5px;
 }
 
-.prose :where(code):not(:where(pre code)) {
-  border-radius: 6px;
+.prose thead th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+  color: var(--v2-text-dim);
+  background: transparent;
+}
+
+.prose tbody td {
+  color: var(--v2-text-muted);
+}
+
+/* Code blocks as v2 cards */
+.prose figure.shiki,
+.prose pre {
+  background: var(--v2-card) !important;
+  border-color: var(--v2-border) !important;
+  border-radius: 12px;
+}
+
+/* Cards (<Cards>) as v2 cards */
+.prose a[data-card]:not(:where(h1, h2, h3, h4, h5, h6) a) {
+  background: var(--v2-card);
+  border-color: var(--v2-border);
+  border-radius: 12px;
+}
+
+.prose a[data-card]:not(:where(h1, h2, h3, h4, h5, h6) a):hover {
+  background: var(--v2-card-hover);
+  border-color: var(--v2-border-light);
+}
+
+/* Callouts: the warm tag colours for notes */
+.prose [data-callout],
+.prose div[class*='fd-callout'] {
+  border-radius: 12px;
+}
+
+/* The search dialog on a v2 card */
+[role='dialog'] {
+  border-color: var(--v2-border);
 }

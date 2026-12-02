@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono } from 'next/font/google';
+import { Inter, JetBrains_Mono, Press_Start_2P } from 'next/font/google';
 import localFont from 'next/font/local';
 import { Provider } from '@/components/provider';
+import { SiteNavbar } from '@/components/site-navbar';
 import { appName, siteUrl } from '@/lib/shared';
 import './global.css';
 
@@ -11,6 +12,20 @@ const satoshi = localFont({
     { path: './fonts/Satoshi-VariableItalic.ttf', style: 'italic', weight: '300 900' },
   ],
   variable: '--font-satoshi',
+  display: 'swap',
+});
+
+const inter = Inter({
+  variable: '--font-inter',
+  subsets: ['latin'],
+  display: 'swap',
+});
+
+/** The pixel font coaade.com uses for its small tags */
+const pressStart = Press_Start_2P({
+  variable: '--font-press-start',
+  subsets: ['latin'],
+  weight: '400',
   display: 'swap',
 });
 
@@ -37,21 +52,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f1ece4' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f0e0d' },
-  ],
+  themeColor: '#f1ece4',
 };
 
 export default function Layout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={`${satoshi.variable} ${jetbrainsMono.variable} ${satoshi.className}`}
+      className={`${satoshi.variable} ${inter.variable} ${pressStart.variable} ${jetbrainsMono.variable} ${satoshi.className}`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">
-        <Provider>{children}</Provider>
+        <Provider>
+          <SiteNavbar />
+          {children}
+        </Provider>
       </body>
     </html>
   );

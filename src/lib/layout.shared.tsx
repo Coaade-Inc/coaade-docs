@@ -1,19 +1,15 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
-import { CoaadeLogo } from '@/components/logo';
-import { gitConfig, links } from './shared';
+import { gitConfig } from './shared';
 
+/** Options for the docs layout. The logo, links and search live in the site navbar (site-navbar.tsx). */
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
-      title: <CoaadeLogo />,
-      url: '/',
+      title: <span className="text-[13px] font-semibold text-[var(--v2-text)]">Documentation</span>,
+      url: '/docs',
     },
     githubUrl: `https://github.com/${gitConfig.user}`,
-    links: [
-      { text: 'Documentation', url: '/docs', active: 'nested-url' },
-      { text: 'API Reference', url: '/docs/api', active: 'nested-url' },
-      { text: 'Cloud IDE', url: links.ide, external: true },
-      { text: 'coaade.com', url: links.website, external: true },
-    ],
+    // The navbar has search on every screen size
+    searchToggle: { enabled: false },
   };
 }
