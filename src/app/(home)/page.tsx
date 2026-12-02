@@ -42,6 +42,14 @@ const products = [
       'An AI engineer that writes, runs and ships your app, and an AI CTO that reviews it every day.',
   },
   {
+    title: 'Coaade Bots',
+    href: '/docs/bots',
+    icon: Bot,
+    tag: 'AI teammates',
+    description:
+      'Bots that work in your apps on schedules and messages, and ask before they change anything.',
+  },
+  {
     title: 'Desktop App',
     href: '/docs/desktop-app',
     icon: Layers,

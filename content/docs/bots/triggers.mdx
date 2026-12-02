@@ -1,0 +1,45 @@
+---
+title: Triggers
+description: Run a bot when you message it, on a schedule, or from a signed webhook or an event in a connected app.
+---
+
+A trigger starts a run. A bot can have several.
+
+| Trigger | What starts the run |
+| --- | --- |
+| Message | You write to the bot in the web chat. |
+| Schedule | Daily, weekly, every N minutes, or once, in the time zone you choose. |
+| Webhook | A signed HTTP request to the bot's URL. |
+| App event | Something happens in a connected app, such as a new issue. |
+| Manual | You press Run. |
+
+The shortest schedule depends on your plan: 1 hour on Free, 15 minutes on Pro, 5 minutes on Team. See [Limits](/docs/bots/limits).
+
+## Webhooks
+
+Add a **webhook** trigger and the app shows the URL and a secret **once**. Copy them then. To get a new URL and secret, rotate the trigger; the old URL stops working at once.
+
+Send a `POST` with a JSON, form or plain-text body of up to 256 KB, and these headers:
+
+```text
+X-Coaade-Timestamp: <unix seconds>
+X-Coaade-Signature: sha256=<hex HMAC-SHA256(secret, timestamp + "." + body)>
+X-Coaade-Delivery: <optional id>
+```
+
+- The timestamp must be within 5 minutes of the server clock.
+- A repeat of the same delivery id (or the same body) within 24 hours starts no second run.
+- An optional **filter** makes the bot run only when the payload has a value you care about.
+- The request is limited to 60 a minute per trigger.
+
+<Callout type="warn">
+A webhook body comes from outside, so Coaade treats it as data. A run started by a webhook cannot use always-allow rules, and it asks before it writes.
+</Callout>
+
+## App events
+
+An **app event** trigger starts a bot from an event in a connected app, such as a new issue. Where the app supports webhooks, Coaade registers them for you or shows you what to paste. Otherwise Coaade checks the app on an interval, and the first check only records what is already there.
+
+<Callout type="info">
+Webhook and app-event triggers need ingress to be switched on for your account's environment. Coaade will say when they are available.
+</Callout>

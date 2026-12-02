@@ -1,0 +1,15 @@
+---
+title: Security
+description: How Coaade Bots keep your data and your connected apps safe.
+---
+
+- **Approvals.** A change waits for your yes. Approvals are signed, single-use and tied to the exact change and the person.
+- **Outside text is data.** Text a bot reads from email, web pages, webhooks, files and app results is fenced as data. After a run reads some, it cannot use always-allow rules, cannot save memory notes, and asks before it writes.
+- **Isolation.** Each bot has its own allowed tools, memory and rules, and cannot read another bot's.
+- **Secrets.** Keys are encrypted at rest and never shown again. Apps with sign-in never give Coaade your password.
+- **Logs.** Operational logs hold ids and statuses, not your messages, tool arguments or results.
+- **Outbound requests.** Bots reach only public addresses. Private, internal and metadata addresses are blocked.
+- **Inbound requests.** Webhooks, email, Slack and Telegram messages are checked (signature, sender, replay) before a run starts. Forged ones are dropped.
+- **Your data.** Deleting a bot deletes its memory after a 7-day undo window.
+
+To report a problem, email [contact@coaade.com](mailto:contact@coaade.com).

@@ -1,0 +1,24 @@
+{
+  "title": "Bots",
+  "description": "AI teammates that work in your apps",
+  "icon": "Bot",
+  "root": true,
+  "pages": [
+    "---Start---",
+    "index",
+    "templates",
+    "---Work---",
+    "connectors",
+    "triggers",
+    "channels",
+    "approvals",
+    "computer",
+    "memory",
+    "---Teams---",
+    "team-bots",
+    "console",
+    "---Trust---",
+    "limits",
+    "security"
+  ]
+}
