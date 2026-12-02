@@ -783,6 +783,6 @@ Billing is your subscription. Model calls over the API don't spend AI credits.
 
 ## Privacy
 
-Coaade routes each call through its pipeline to the model you name and returns the answer. **Prompts and answers are never stored or logged.**
+Coaade routes each call through its pipeline to the model you name and returns the answer. **Prompts and answers are never stored or logged**, unless you turn on [private debugging](/docs/api/private-debugging) for a key. Then that key's calls are stored encrypted so only you can read them, for 7 days, and nobody else's are.
 
-The console's [Logs](https://platform.coaade.com/logs) page shows metadata only for each request made with a key: the time, the key, the model, the status, the latency and the token counts. It never holds a prompt, an answer or a request body, so no tool definition, tool call or tool result either.
+The console's [Logs](https://platform.coaade.com/logs) page shows metadata only for each request made with a key: the time, the key, the model, the status, the latency and the token counts. Without private debugging on for the key, it never holds a prompt, an answer or a request body, so no tool definition, tool call or tool result either.

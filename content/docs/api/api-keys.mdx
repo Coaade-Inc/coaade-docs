@@ -24,6 +24,8 @@ A new key starts with **Call models** off, so keys made before this existed are 
 
 In the API these are the `models` (boolean) and `scope` (`"full" | "read" | "none"`) fields below. Create and edit keys in the [Coaade Console](https://platform.coaade.com/api-keys), in coaade.com **Settings → API keys & MCP**, or with the endpoints here.
 
+On the console's API keys page you can also turn on [private debugging](/docs/api/private-debugging) for a key that calls models: for up to 7 days, its calls are stored in full, encrypted so only you can read them. It's off for every key until you turn it on.
+
 ## List keys
 
 <Endpoint method="GET" path="/v1/api-keys" auth="bearer">

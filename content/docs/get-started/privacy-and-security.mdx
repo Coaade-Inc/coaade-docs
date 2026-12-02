@@ -15,6 +15,18 @@ Coaade products split into two groups: **local** products that run on your hardw
 | CLI, `bedrock` provider | Amazon Bedrock | Selected prompts, source files and tool results are sent to AWS Bedrock in the region you configure. The CLI always shows which provider is active. |
 | Cloud IDE | Coaade Cloud | Your project, terminal and AI chat run on Coaade Cloud. |
 | Your AI tool via Coaade MCP | Your tool's provider, and Coaade Cloud | Your tool's model reads the files and output it requests through MCP. The work itself runs on Coaade Cloud. |
+| Model calls with an API key | Coaade Cloud | Prompts and answers are processed to answer the call and aren't stored or logged, unless you turn on private debugging for a key (below). |
+
+## Model calls and private debugging
+
+For a model call made with an API key ([`POST /v1/chat/completions`](/docs/api/chat-completions)), Coaade keeps metadata only: the time, the key, the model, the status, the latency and the token counts. It doesn't store the prompt or the answer.
+
+The one exception is [private debugging](/docs/api/private-debugging), off for every key until you turn it on for one key, for up to 7 days. Then:
+
+- **What is stored:** each call's request body, its answer (a stream put back together, with tool calls) and its error, if any.
+- **Where:** in Coaade's database, encrypted in the API to your own key pair. Its private half is encrypted with your encrypted-chats passphrase, in your browser, so Coaade can't read the records.
+- **How long:** each record is deleted after 7 days, or sooner when you delete it. Deleted records can stay, still encrypted, in database backups until those backups expire.
+- **Who can read it:** you, in the console, after unlocking with your passphrase. In a team, the owner and admins, and the member who made the key.
 
 ## Account security
 

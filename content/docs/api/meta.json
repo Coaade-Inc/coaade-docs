@@ -19,6 +19,7 @@
     "chat-completions",
     "usage-alerts",
     "prompt-library",
+    "private-debugging",
     "---MCP---",
     "mcp-server"
   ]
