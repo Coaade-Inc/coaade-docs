@@ -1,0 +1,118 @@
+---
+title: Private debugging
+description: Record one API key's model calls in full for up to 7 days, encrypted so only you can read them, and read them in the console.
+---
+
+For model calls, Coaade keeps metadata only: the time, the key, the model, the status, the latency and the token counts. Private debugging is the one exception, and it is off for every key until you turn it on. Turn it on for an API key for a while, and each call made with that key is stored in full, encrypted so only you can read it, in the [Coaade Console](https://platform.coaade.com/logs). Each record is deleted after 7 days.
+
+## What is recorded
+
+While a key is recording, each [`POST /v1/chat/completions`](/docs/api/chat-completions) call made with it stores one record:
+
+- the request body, as you sent it;
+- the answer: the JSON response, or for a streamed call the stream put back together, with its tool calls;
+- the error, if the call ended with one. A stream that failed part way keeps the text sent before the error, and the error;
+- the status, the model, whether it was streamed and when it started.
+
+Headers aren't recorded, so neither is your API key. Each record belongs to the call's row on the Logs page, the metadata row Coaade keeps for every call.
+
+Calls Coaade refuses or that fail after it has read the request are recorded too, for example a `422` for a bad request, a `403`, a `429`, a `502` or a `504`. Only the first `429` for a key each minute is recorded. The other `429`s of that minute show **Not stored**, so a client retrying through a limit doesn't fill the store with copies of one request.
+
+Nothing is recorded for:
+
+- keys without private debugging on;
+- runs in the console Workbench, including the prompt generator and improver;
+- coaade.com chat;
+- `GET /v1/models` and the [MCP server](/docs/api/mcp-server);
+- a request refused before its body was read, such as a body that is too large. Its row on the Logs page says so.
+
+A call that starts while recording is on is recorded, even if the time runs out before it ends.
+
+## Turn it on
+
+<Steps>
+<Step>
+
+### Open the key
+
+In the console, open [API keys](https://platform.coaade.com/api-keys) and choose **Turn on…** in the key's **Private debugging** column. The key needs the **Call models** permission.
+
+</Step>
+<Step>
+
+### Pick how long
+
+1 hour, 24 hours (the default), 3 days or 7 days. 7 days is the longest.
+
+</Step>
+<Step>
+
+### Unlock, the first time
+
+Enter your encryption passphrase (see [How it is encrypted](#how-it-is-encrypted)). From then on, calls with the key are recorded for you.
+
+</Step>
+</Steps>
+
+The key list and the Logs page show which keys are recording and until when. Recording turns itself off when the time is up. You can set a new end or turn it off at any time. Turning it off keeps what was recorded until it expires, unless you choose to delete it as well.
+
+## Read a record
+
+On the [Logs](https://platform.coaade.com/logs) page, rows with a record show **Private record** in the **Record** column. Open the row's details, unlock if this browser tab is locked, and choose **Open record**. The console decrypts it in your browser and shows the request body, the answer and the error. A row whose key was recording but has no record says why, for example that the account's storage was full.
+
+## How it is encrypted
+
+Private debugging uses the passphrase of your [encrypted chats](https://coaade.com/settings/encryption) on coaade.com. If you haven't set those up, do that first on coaade.com: the console only unlocks. Changing the passphrase and the recovery code stays on coaade.com too.
+
+- **Unlocking happens in your browser.** Your passphrase, or your recovery code, opens your vault key, the key that encrypts your chats. The vault key opens your private debugging key, a key pair your browser makes the first time you unlock. Coaade stores its private half only encrypted with your vault key. Your passphrase is never sent.
+- **Coaade encrypts each record to you.** When a call is recorded, the API encrypts the record with a new random key (AES-256-GCM) and encrypts that key to the public half of each reader's key pair (ECDH P-256 with HKDF-SHA256). The API can write records but not read them.
+- **Your browser tab holds the key.** The console keeps your private key in the tab's memory, in a form that can't be copied out, until you lock it, sign out or close the tab. It drops the vault key as soon as your private key is open.
+
+### What Coaade's servers see
+
+- To answer any call, Coaade's servers process the request and the answer in plain text, with or without private debugging. With it on, the record also exists in plain text in the API's memory for the moment it takes to encrypt it, after the answer has been sent. It is never written unencrypted to a disk, a database or a log.
+- Stored in plain: which keys are recording, until when and who turned it on; each record's size, time, expiry and status; whom each record is encrypted to; and the readers' public keys.
+
+### What someone with only the database can read
+
+That metadata, and the records' sizes and times, but not the records. Opening one needs a reader's private key, which needs their vault key, which needs their passphrase or recovery code. A record that was changed fails to open, and the console says so.
+
+Recording windows and readers' public keys carry a check only Coaade's API can make, so a row added to the database by hand records nothing and receives nothing. Someone who can change the database could still add a member to a team: records made after that are encrypted to that member too, who then shows on the team's Members page.
+
+### If you lose your passphrase
+
+- **You still have your recovery code:** unlock with the code instead.
+- **You lost both:** nobody can open your records, Coaade included. They're deleted when they expire, and you can delete them without unlocking. To record and read again, reset encrypted chats on coaade.com (this deletes your encrypted chats), choose a new passphrase there, and unlock the console with it. Records made before the reset stay unreadable to you.
+
+## Who can read them
+
+In your own account, only you.
+
+In a team, a key's records are encrypted to the team's owner and admins, and to the member who made the key, each with their own key pair. A reader only gets the records made after they first unlocked private debugging.
+
+| Role | Turn on and off, read and delete records |
+| --- | --- |
+| Owner, Admin | Every key in the team |
+| Developer | The keys they made |
+| Billing, Viewer | Neither. They can see which keys are recording and until when |
+
+When someone stops being a reader of a key, their encrypted copies of its records are deleted: when they leave the team or their seat is removed, their role changes, or the team's plan ends. A record nobody can open any more is deleted.
+
+Every on, off, read and delete is written to the account's audit log, as metadata only (**Settings → Security** in the console).
+
+## How long records are kept
+
+Each record is deleted 7 days after it was made. You can delete one record, one key's records, or every record at once, on the Logs page. Deleted records can stay, still encrypted, in database backups until those backups expire.
+
+## Limits
+
+Each plan has a cap on how many records an account keeps and on their total size. A team's records count against the team's plan. The Logs page shows how much is used, as a share.
+
+- When the store is full, calls are answered as usual, their records aren't stored, and their rows show **Not stored**.
+- Turning recording on while the store is full returns `403 DEBUG_STORAGE_FULL`. Delete records, or wait for older ones to expire.
+
+Recording never slows down a call or makes it fail. If a record can't be stored, the call is answered as usual and its row says that the record is missing, and why. The caps aren't published and may change.
+
+## Your users' data
+
+If your app sends your own users' data in its calls, the records hold it. Turn private debugging on with test traffic, or cover it in your privacy policy.
