@@ -18,6 +18,7 @@
     "---Model calls---",
     "chat-completions",
     "usage-alerts",
+    "evaluations",
     "prompt-library",
     "private-debugging",
     "---MCP---",

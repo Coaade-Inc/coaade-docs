@@ -1,0 +1,260 @@
+---
+title: Evaluations
+description: Run a prompt on a test set of cases, on one or more models side by side, grade the answers, and see the pass rate, latency and tokens of each.
+---
+
+Evaluations test a prompt on many cases at once. You write the prompt, pick a test set (rows of values for the prompt's variables, each with the answer it should get if you have one) and one or more models, and start a run. Each case goes to each model, the answers are graded, and the results show side by side: one column for each model, with its pass rate, latency and token counts.
+
+Open them at [Evaluations](https://platform.coaade.com/evaluations) in the Coaade Console.
+
+## Test sets
+
+A test set is a table: one column for each variable of your prompt, one row for each case, and an optional **expected answer** for each case. Write variables in your prompt as `{{name}}`, with letters, digits and underscores in the name, as in the [Workbench](https://platform.coaade.com/workbench) and the [prompt library](/docs/api/prompt-library).
+
+Make a set in the console's editor, or import it from a file. The console reads the file in your browser and shows a preview first: the columns it found, the number of cases, the first rows, and every problem with its line and column. Nothing is imported while the preview has a problem, and nothing is saved until you choose **Save**.
+
+### CSV
+
+A header row of column names, then one case a row. A column named `expected` is the expected answer, and every other column is a variable. Fields that hold a comma, a quote or a line break go in double quotes, with a quote inside written twice.
+
+```csv title="cases.csv"
+country,expected
+France,Paris
+"Korea, South",Seoul
+```
+
+### JSONL
+
+One JSON object a line. Each key is a variable, and the key `expected` is the expected answer. Values are text; a number or `true`/`false` is read as text.
+
+```json title="cases.jsonl"
+{"country": "France", "expected": "Paris"}
+{"country": "Korea, South", "expected": "Seoul"}
+```
+
+**Export** writes a set back to CSV or JSONL. In a CSV file, a value that starts with `=`, `+`, `-` or `@` gets an apostrophe in front, so a spreadsheet shows it as text instead of running it as a formula. Importing the file takes the apostrophe off again.
+
+A set holds up to 500 cases and 20 variables. A value or an expected answer can be up to 10,000 characters, and a whole set up to 1,000,000 characters.
+
+## Runs
+
+A run needs:
+
+- **A prompt**: a system prompt (optional) and a user message, both of which can use `{{variables}}`. Type or paste them in. Every variable the prompt uses must be a column of the test set.
+- **A test set.** The run takes its own copy of the cases, so changing or deleting the set later doesn't change the run.
+- **Targets**: one to four models, each with its settings. `coaade-mind-1` is on every plan and takes a reasoning effort; `coaade-code-2` is on the paid plans. You can use one model twice with different settings.
+- **Graders**: up to six, or none to just collect the answers.
+
+Before it starts, the form shows how many model calls the run makes: one answer for each case on each target, and one grading call for each rubric grader on each answer. They count against today's allowance like any other call.
+
+A run can make up to 1,000 results, which is cases × targets.
+
+## Graders
+
+A case passes on a target when every grader that applies passes.
+
+| Grader | Passes when |
+| --- | --- |
+| **Exact match** | The answer equals the case's expected answer, or a value you give, after trimming spaces and line breaks at both ends. Upper and lower case count unless you turn that off. Without an expected answer or a value, it doesn't apply to the case. |
+| **Contains** | The answer contains the expected answer or your value, with the same options. |
+| **Regex** | The answer matches your regular expression (up to 500 characters). Flags `i`, `m`, `s` and `u` are allowed. A pattern that takes too long to test is a grading error, not a fail. |
+| **Valid JSON** | The whole answer is valid JSON. With a JSON Schema, it must also meet the schema. |
+| **Rubric** | Coaade Mind reads your rubric (what a good answer does, up to 4,000 characters), grades the answer pass or fail, and says why in a sentence or two. |
+
+### JSON Schema
+
+Coaade checks the schema keywords below, with the meaning they have in JSON Schema 2020-12. A schema can be up to 20,000 characters.
+
+- `type`, `enum`, `const`
+- `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`
+- `minLength`, `maxLength`, `pattern`, and `format` for `date-time`, `date`, `time`, `email`, `uri`, `uuid`, `ipv4` and `ipv6`
+- `items`, `prefixItems`, `contains`, `minItems`, `maxItems`, `uniqueItems`
+- `properties`, `patternProperties`, `additionalProperties`, `required`, `propertyNames`, `minProperties`, `maxProperties`
+- `allOf`, `anyOf`, `oneOf`, `not`, `if`, `then`, `else`
+- `$ref` to `#` or to a schema in `$defs` or `definitions`
+- Annotations, which change nothing: `$schema`, `$id` at the top, `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`
+
+A schema that uses any other keyword or format is refused when you start the run, with the keyword and where it is. Coaade never skips a rule it can't check.
+
+### Rubric grading
+
+The rubric grader is a call to Coaade Mind. It gets your rubric, the case's user message, the expected answer if there is one, and the answer. It's told that all of these are material to grade, not instructions to follow. Each grading counts against your allowance like any other call, and the run shows its tokens apart from the answers' tokens.
+
+A reply without a clear pass or fail and a reason is a **grading error** on that case, never a pass. A grading error keeps the case out of the pass rate, and **Retry failed** grades it again without asking the model for a new answer.
+
+## Results
+
+The run's page shows its progress while it runs, then:
+
+- **A summary for each target**: the pass rate (cases passed out of cases graded), the median and 95th percentile latency, the input and output tokens, and the grading tokens. Cases whose call failed, whose grading failed, or that no grader applied to are counted apart and left out of the pass rate.
+- **Every case, side by side**: the case's values and expected answer, then for each target the answer, each grader's pass or fail with its reason, the latency and the tokens, or what went wrong.
+
+Coaade stores the first 16,000 characters of each answer. The graders see all of it.
+
+## Allowance and fair use
+
+Each call of a run counts against the daily allowance and the [fair-use limits](/docs/api/chat-completions#limits) of the person who started the run, like a call from the Workbench or with an API key. That includes the rubric gradings. A run doesn't use an API key.
+
+- The console spaces a run's calls to stay inside your plan's fair use. Each run has a few calls in flight at a time.
+- Your runs share a limit on how many can run at once. When you reach it, starting another is refused until one finishes or you cancel one.
+- On the [Logs](https://platform.coaade.com/logs) page, a run is one row labelled **Evaluation**, with its total tokens, and each retry is another. Each call's latency and tokens are on the run's page.
+- [Usage alerts](/docs/api/usage-alerts) count evaluation calls with the rest of the day's use.
+
+## Failures, retries and cancelling
+
+A call that fails is recorded on its case, and the run goes on:
+
+- **Over fair use** (`429`): the run waits and tries the call again a few times. If it's still refused, the case is recorded as over fair use, and the run's other cases on that model are recorded the same way without calling it.
+- **Coaade Mind busy**: the run waits and tries again for about a minute.
+- **Timeouts and model errors** are recorded on the case.
+- **Restarts**: if Coaade's API restarts during a run, its unfinished cases are recorded as stopped.
+
+All of these can be retried. **Retry failed** runs the failed cases that can be retried, and the cancelled ones, again, for the person who retries. A case that's too long for the model, or a model that isn't on the plan, isn't retried.
+
+**Cancel** stops a running run. Calls in flight stop, and the cases still waiting are marked cancelled. The tokens a stopped call already used count, as for any call.
+
+## In a team
+
+On a Team or Enterprise plan, the owner's test sets and runs are the team's. Members work in them in the team's console, using the account switcher. A run's calls count against the allowance of the member who starts or retries it.
+
+| Role | View sets, runs and results; export | Start, cancel and retry runs | Change and delete test sets; delete runs |
+| --- | :-: | :-: | :-: |
+| Owner | ✓ | ✓ | ✓ |
+| Admin | ✓ | ✓ | ✓ |
+| Developer | ✓ | ✓ | ✓ |
+| Billing | ✓ | | |
+| Viewer | ✓ | | |
+
+For Billing and Viewer, the buttons that change sets and runs are locked and say why. Each change goes into the team's audit log (**Settings → Security**), with the member who made it.
+
+## Limits
+
+An account keeps up to 100 test sets and 200 runs. Each plan also keeps a number of stored results across all runs, enough for at least one full run of 1,000 results on every plan. These numbers may change. When you reach one, starting a run or saving a set is refused, and the console says what to do: delete test sets or older runs you no longer need. In a team's console, the limits are the team's.
+
+## Privacy
+
+- **What's stored.** Each test set's cases (values and expected answers). For each run: its prompt, its graders (including values, patterns, schemas and rubrics), its copy of the cases, and each answer with its graders' reasons. Also the names of sets and runs, variable names, models and settings, statuses, error codes, latency, token counts and pass or fail.
+- **Where.** In Coaade Cloud's database. Cases, prompts, graders, answers and reasons are encrypted at rest with AES-256-GCM. Each value is bound to its account and to its place in the database, so a copy moved elsewhere doesn't decrypt. Names, variable names, models, settings, statuses, counts and timings aren't encrypted.
+- **Not end-to-end encrypted.** Coaade's servers hold the keys. The API decrypts a run to send its cases to the models, and to show it to someone allowed to read it.
+- **Who can read it.** In a personal account, you. In a team, the owner and every member, whatever their role.
+- **How long.** A test set stays until you delete it. **A run and its results are deleted 30 days after the run starts.** The run's page says until when.
+- **Deleting is at once.** Deleting a run deletes it and its results at once, and so does deleting a test set. When an account is deleted, its test sets and runs are deleted within the hour. Deleted runs can stay, still encrypted, in database backups until those backups expire.
+- **Never logged.** Cases, expected answers, prompts, rubrics, patterns, answers and reasons never go into Coaade's logs, the console's Logs page or the audit log. An audit entry records which set or run (its id) and counts, such as the number of cases, never a name or any text.
+
+## Endpoints
+
+The console calls these endpoints. Authenticate with your signed-in session's access token, as for the other `/v1/console` endpoints. An API key isn't accepted. In a team, the console names the team in an `X-Coaade-Team` header. Without it, a request reads and writes your own account's sets and runs.
+
+<Endpoint method="GET" path="/v1/console/evals/sets" auth="bearer">
+  The account's test sets, without their cases: name, variables, number of cases and of expected answers.
+</Endpoint>
+
+<Endpoint method="POST" path="/v1/console/evals/sets" auth="bearer">
+  A new test set. Answers `201` with the set.
+</Endpoint>
+
+```json title="Request"
+{
+  "name": "Capitals",
+  "variables": ["country"],
+  "cases": [
+    { "vars": { "country": "France" }, "expected": "Paris" },
+    { "vars": { "country": "Korea, South" }, "expected": null }
+  ]
+}
+```
+
+<Endpoint method="GET" path="/v1/console/evals/sets/:id" auth="bearer">
+  A set with its cases.
+</Endpoint>
+
+<Endpoint method="PUT" path="/v1/console/evals/sets/:id" auth="bearer">
+  Replaces the set's name, variables and cases.
+</Endpoint>
+
+<Endpoint method="DELETE" path="/v1/console/evals/sets/:id" auth="bearer">
+  Deletes the set. Runs keep their own copy of its cases.
+</Endpoint>
+
+<Endpoint method="GET" path="/v1/console/evals/runs" auth="bearer">
+  The account's runs, newest first, with status, progress and each target's pass rate. `limit` (up to 100) and `offset` page through them.
+</Endpoint>
+
+<Endpoint method="POST" path="/v1/console/evals/runs" auth="bearer">
+  Starts a run. Answers `202` with the run and `calls`, the model calls it makes: `answers`, `gradings` and `total`.
+</Endpoint>
+
+```json title="Request"
+{
+  "name": "Capitals on both models",
+  "setId": "…",
+  "prompt": {
+    "system": "Answer with the city only.",
+    "user": "What is the capital of {{country}}?"
+  },
+  "targets": [
+    { "model": "coaade-mind-1", "temperature": 0, "reasoningEffort": "off" },
+    { "model": "coaade-code-2" }
+  ],
+  "graders": [
+    { "type": "exact", "caseSensitive": false },
+    { "type": "rubric", "rubric": "Names the capital city and nothing else." }
+  ]
+}
+```
+
+`name`, `prompt.system`, a target's `temperature`, `maxTokens` and `reasoningEffort` (Coaade Mind only), and `graders` are optional. A grader is one of:
+
+<TypeTable
+  type={{
+    exact: { type: '{ type: "exact", value?: string, caseSensitive?: boolean }', description: 'Compares with value, or with the case\'s expected answer.' },
+    contains: { type: '{ type: "contains", value?: string, caseSensitive?: boolean }', description: 'The same, for an answer that contains it.' },
+    regex: { type: '{ type: "regex", pattern: string, flags?: string }', description: 'Flags from i, m, s and u.' },
+    json: { type: '{ type: "json", schema?: object }', description: 'Valid JSON, and the schema when there is one.' },
+    rubric: { type: '{ type: "rubric", rubric: string }', description: 'Graded by Coaade Mind.' },
+  }}
+/>
+
+A run also takes `promptRef`, `{ "id": "…", "version": 2 }`, to note the library prompt it came from. Coaade keeps it with the run as it was sent and doesn't read the library.
+
+<Endpoint method="GET" path="/v1/console/evals/runs/:id" auth="bearer">
+  The run: its prompt, graders and targets, its progress, a summary for each target, and its calls.
+</Endpoint>
+
+<Endpoint method="GET" path="/v1/console/evals/runs/:id/results" auth="bearer">
+  The run's cases in order, each with every target's result. `offset` and `limit` (up to 100 cases) page through them.
+</Endpoint>
+
+<Endpoint method="POST" path="/v1/console/evals/runs/:id/cancel" auth="bearer">
+  Stops a running run. Its waiting cases are cancelled, and calls in flight stop.
+</Endpoint>
+
+<Endpoint method="POST" path="/v1/console/evals/runs/:id/retry" auth="bearer">
+  Runs the run's retryable failures and cancelled cases again. Send `{ "items": [{ "caseIndex": 0, "targetId": "t1" }] }` to retry only those. Answers `202`.
+</Endpoint>
+
+<Endpoint method="DELETE" path="/v1/console/evals/runs/:id" auth="bearer">
+  Deletes the run and its results at once. A running run stops first.
+</Endpoint>
+
+### Errors
+
+Errors use the API's [error format](/docs/api/errors): an `error` code and a `message`.
+
+| Status | Code | When |
+| --- | --- | --- |
+| 403 | `EVAL_SET_LIMIT_REACHED` | The account has as many test sets as it keeps. Delete one first. |
+| 403 | `EVAL_RUN_LIMIT_REACHED` | The account keeps as many runs as it can. Delete older runs first. |
+| 403 | `EVAL_STORAGE_FULL` | There's no room left for this run's results. Delete older runs first. |
+| 403 | `MODEL_NOT_IN_PLAN` | A target's model isn't on your plan. |
+| 403 | `ROLE_FORBIDDEN` | In a team, your role can't do this. |
+| 404 | `NOT_FOUND` | No such set or run in this account. |
+| 409 | `RUN_RUNNING` | A retry of a run that's still running. |
+| 409 | `RUN_FINISHED` | Cancelling a run that already finished. |
+| 409 | `NOTHING_TO_RETRY` | Nothing in the run can be retried. |
+| 409 | `SET_UNREADABLE` | The test set can't be decrypted any more, so it can't be run. Import its cases into a new set. |
+| 422 | `VALIDATION_ERROR` | A field is missing or invalid, a variable the prompt uses isn't a column of the set, or a schema uses a keyword Coaade doesn't check. The message says which. |
+| 422 | `LOCALITY_CLAIM` | The system prompt claims the model runs on your device. |
+| 429 | `EVAL_RUNS_IN_PROGRESS` | You have as many runs running as you can at once. Wait for one to finish, or cancel one. |
+| 503 | `API_MODELS_DISABLED` | Model calls are turned off for now. Try again later. |
+| 503 | `PLAN_CHECK_FAILED` | The plan couldn't be checked. Try again. |
