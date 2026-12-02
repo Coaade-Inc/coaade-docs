@@ -49,6 +49,8 @@ Before it starts, the form shows how many model calls the run makes: one answer 
 
 A run can make up to 1,000 results, which is cases × targets.
 
+The system prompt and the user message can each be up to 100,000 characters. Once a case's values are filled in, the two together can be up to 200,000 characters. A variable used many times counts each time. If one case would be longer, the run doesn't start, and the error names the case.
+
 ## Graders
 
 A case passes on a target when every grader that applies passes.
@@ -74,7 +76,7 @@ Coaade checks the schema keywords below, with the meaning they have in JSON Sche
 - `$ref` to `#` or to a schema in `$defs` or `definitions`
 - Annotations, which change nothing: `$schema`, `$id` at the top, `$comment`, `title`, `description`, `default`, `examples`, `deprecated`, `readOnly`, `writeOnly`
 
-A schema that uses any other keyword or format is refused when you start the run, with the keyword and where it is. Coaade never skips a rule it can't check.
+A schema that uses any other keyword or format is refused when you start the run, with the keyword and where it is. So is a `$ref` that points at something other than a schema, such as a `default` or `const` value, or the whole `$defs` object. Coaade never skips a rule it can't check.
 
 ### Rubric grading
 
@@ -253,7 +255,7 @@ Errors use the API's [error format](/docs/api/errors): an `error` code and a `me
 | 409 | `RUN_FINISHED` | Cancelling a run that already finished. |
 | 409 | `NOTHING_TO_RETRY` | Nothing in the run can be retried. |
 | 409 | `SET_UNREADABLE` | The test set can't be decrypted any more, so it can't be run. Import its cases into a new set. |
-| 422 | `VALIDATION_ERROR` | A field is missing or invalid, a variable the prompt uses isn't a column of the set, or a schema uses a keyword Coaade doesn't check. The message says which. |
+| 422 | `VALIDATION_ERROR` | A field is missing or invalid, a variable the prompt uses isn't a column of the set, a case's prompt is too long once its values are filled in, or a schema uses a keyword or `$ref` Coaade doesn't check. The message says which. |
 | 422 | `LOCALITY_CLAIM` | The system prompt claims the model runs on your device. |
 | 429 | `EVAL_RUNS_IN_PROGRESS` | You have as many runs running as you can at once. Wait for one to finish, or cancel one. |
 | 503 | `API_MODELS_DISABLED` | Model calls are turned off for now. Try again later. |
