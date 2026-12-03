@@ -21,6 +21,9 @@
     "evaluations",
     "prompt-library",
     "private-debugging",
+    "---SDKs---",
+    "node-sdk",
+    "python-sdk",
     "---MCP---",
     "mcp-server"
   ]

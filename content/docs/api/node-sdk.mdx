@@ -1,0 +1,301 @@
+---
+title: Node.js SDK
+description: Call Coaade Mind 1.0 and Coaade Code 2.0 from TypeScript or JavaScript with the coaade npm package, with streaming, tool calling, types and automatic retries.
+---
+
+`@coaade/sdk` is the official Node.js library for the [model API](/docs/api/chat-completions). It sends the same requests as the HTTP examples on that page, and adds types for every request and response, stream helpers and retries. `client.chat.completions.create()` calls `POST /v1/chat/completions`, and `client.models.list()` calls `GET /v1/models`.
+
+It runs on Node.js 18 or later with the built-in `fetch`, ships as both an ES module and CommonJS, and has no runtime dependencies.
+
+<Callout type="warn">
+  Use the SDK on your server, never in browser code. Anyone who opens your site can read a key that ships to the
+  browser, and use it as you. Have your front end call your server, and your server call Coaade.
+</Callout>
+
+## What you need
+
+- Node.js 18 or later.
+- An API key with the **Call models** permission turned on. Create or edit keys in the [Coaade Console](https://platform.coaade.com/api-keys). See [API keys](/docs/api/api-keys#permissions).
+
+## Install
+
+```bash
+npm install @coaade/sdk
+```
+
+## Create a client
+
+```ts
+import Coaade from '@coaade/sdk';
+
+const client = new Coaade(); // reads COAADE_API_KEY
+```
+
+The client reads your key from the `COAADE_API_KEY` environment variable and calls `https://api.coaade.com/v1`. Pass options to set these and more:
+
+```ts
+import Coaade from '@coaade/sdk';
+
+const client = new Coaade({
+  apiKey: process.env.MY_COAADE_KEY, // default: the COAADE_API_KEY environment variable
+  baseURL: 'https://api.coaade.com/v1', // default: COAADE_BASE_URL, else this URL
+  timeout: 30_000, // milliseconds; default 60 000
+  maxRetries: 3, // default 2
+  defaultHeaders: { 'X-My-App': 'reports' }, // sent with every request
+});
+```
+
+<TypeTable
+  type={{
+    apiKey: { type: 'string', description: 'A coaade_sk_ key with the Call models permission. Defaults to the COAADE_API_KEY environment variable.' },
+    baseURL: { type: 'string', description: 'The API base URL. Defaults to the COAADE_BASE_URL environment variable, else https://api.coaade.com/v1.' },
+    timeout: { type: 'number', description: 'Milliseconds to wait for an answer. For a stream: to wait for it to start, then between two reads.', default: '60000' },
+    maxRetries: { type: 'number', description: 'How many times to retry a failed request. 0 turns retries off. See Retries.', default: '2' },
+    defaultHeaders: { type: 'Record<string, string>', description: 'Headers to send with every request.' },
+  }}
+/>
+
+- Without a key, `new Coaade()` throws a `CoaadeError`.
+- The client keeps the key in a private field, so it doesn't show when you log or inspect the client. Keep keys out of your source code: read them from the environment or a secrets manager.
+- Requests send a `User-Agent` of `coaade-node/<version>`.
+
+## Quickstart
+
+<Tabs items={['ES module', 'CommonJS']}>
+<Tab value="ES module">
+
+```ts
+import Coaade from '@coaade/sdk';
+
+const client = new Coaade();
+
+const completion = await client.chat.completions.create({
+  model: 'coaade-mind-1',
+  messages: [
+    { role: 'system', content: 'You are a helpful assistant.' },
+    { role: 'user', content: 'Write a haiku about databases.' },
+  ],
+});
+
+console.log(completion.choices[0].message.content);
+```
+
+</Tab>
+<Tab value="CommonJS">
+
+```js
+const { Coaade } = require('@coaade/sdk');
+
+const client = new Coaade();
+
+client.chat.completions
+  .create({
+    model: 'coaade-mind-1',
+    messages: [
+      { role: 'system', content: 'You are a helpful assistant.' },
+      { role: 'user', content: 'Write a haiku about databases.' },
+    ],
+  })
+  .then((completion) => console.log(completion.choices[0].message.content));
+```
+
+</Tab>
+</Tabs>
+
+The other examples on this page are TypeScript, written as ES modules with top-level `await`. Remove the type annotations and `type` imports to run them as JavaScript.
+
+`create()` returns a `ChatCompletion`:
+
+- `choices[0].message` is the answer: `{ role: 'assistant', content, tool_calls? }`.
+- `choices[0].finish_reason` is `'stop'`, `'length'` when the answer reached `max_tokens`, or `'tool_calls'`.
+- `usage` holds the token counts.
+- `id` matches the response's `x-request-id` header. Quote it if you contact support.
+
+Every request and response type is exported from `@coaade/sdk`, such as `ChatCompletion`, `ChatCompletionChunk`, `ChatCompletionMessage`, `MessageParam`, `ToolParam` and `ToolCall`.
+
+### Models and parameters
+
+Name the model in `model`: `coaade-mind-1` (Coaade Mind 1.0, all plans) or `coaade-code-2` (Coaade Code 2.0, Pro, Team and Enterprise). See [Choosing a model](/docs/api/chat-completions#choosing-a-model). `client.models.list()` returns the models your key can call:
+
+```ts
+import Coaade from '@coaade/sdk';
+
+const client = new Coaade();
+
+const models = await client.models.list();
+console.log(models.data.map((model) => model.id));
+```
+
+`create()` takes the fields of the request body: `model`, `messages`, `temperature`, `max_tokens`, `max_completion_tokens`, `reasoning_effort`, `stream`, `stream_options`, `tools`, `tool_choice` and `parallel_tool_calls`. Fields you leave out aren't sent. For example, `reasoning_effort: 'high'` makes Coaade Mind think more before it answers. See [Parameters](/docs/api/chat-completions#parameters) for what each field does.
+
+## Streaming
+
+With `stream: true`, `create()` resolves to a `Stream` as soon as the answer starts. Read its chunks with `for await`. Each one is a `ChatCompletionChunk`.
+
+```ts
+import Coaade from '@coaade/sdk';
+
+const client = new Coaade();
+
+const stream = await client.chat.completions.create({
+  model: 'coaade-mind-1',
+  messages: [{ role: 'user', content: 'Count to five.' }],
+  stream: true,
+  stream_options: { include_usage: true },
+});
+
+for await (const chunk of stream) {
+  // The usage chunk at the end has no choices.
+  process.stdout.write(chunk.choices[0]?.delta.content ?? '');
+}
+
+const completion = await stream.finalCompletion();
+console.log('\n', completion.usage);
+```
+
+- `stream.finalCompletion()` returns the whole answer as one `ChatCompletion`: the text and tool calls joined, the last `finish_reason` and, with `include_usage`, the `usage`. After a `for await` loop, it returns what the loop read. Without a loop, it reads the stream to the end first.
+- `stream.finalMessage()` returns just the assistant's message.
+- A stream can be read once. Breaking out of the loop closes the connection.
+- If the request fails before the stream starts, `create()` throws, as it does without streaming. If it fails after, reading the stream throws an `APIError` with the API's `code` and `message`, and no `status`.
+- `timeout` applies to each wait for data. A stream can run longer than the timeout, but if it goes quiet for longer, reading it throws an `APITimeoutError`.
+
+## Tool calling
+
+Describe your functions in `tools`. When the model wants to call one, `finish_reason` is `'tool_calls'` and `message.tool_calls` holds the calls. Your code runs them, sends each result back in a `tool` message, and calls `create()` again. Coaade never runs a tool. See [Tool calling](/docs/api/chat-completions#tool-calling) for the rules.
+
+```ts
+import Coaade, { type MessageParam, type ToolCall, type ToolParam } from '@coaade/sdk';
+
+const client = new Coaade();
+
+const tools: ToolParam[] = [
+  {
+    type: 'function',
+    function: {
+      name: 'get_weather',
+      description: 'Get the current weather in a city.',
+      parameters: {
+        type: 'object',
+        properties: { city: { type: 'string', description: 'The city, such as Paris' } },
+        required: ['city'],
+      },
+    },
+  },
+];
+
+// Your own code: call a weather service, read a database, and so on.
+function getWeather(city: string) {
+  return { city, temperature_c: 18, sky: 'sunny' };
+}
+
+function runTool(call: ToolCall) {
+  const args = JSON.parse(call.function.arguments);
+  if (call.function.name === 'get_weather') return getWeather(String(args.city ?? ''));
+  return { error: 'unknown tool' };
+}
+
+const messages: MessageParam[] = [{ role: 'user', content: 'What is the weather in Paris?' }];
+for (let step = 0; step < 5; step++) {
+  const completion = await client.chat.completions.create({ model: 'coaade-mind-1', messages, tools });
+  const { message, finish_reason } = completion.choices[0];
+  if (finish_reason !== 'tool_calls') {
+    console.log(message.content);
+    break;
+  }
+  // The assistant message as it came, then one tool message per call.
+  messages.push(message);
+  for (const call of message.tool_calls ?? []) {
+    messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(runTool(call)) });
+  }
+}
+```
+
+- Push the assistant message onto `messages` as it came, `tool_calls` included. A `ChatCompletionMessage` is a valid `MessageParam`.
+- `call.function.arguments` is JSON text written by the model. Parse it and check it before you act on it.
+- `tool_choice` is `'auto'` (the default), `'none'`, `'required'`, or `{ type: 'function', function: { name: 'get_weather' } }` to call that tool. `parallel_tool_calls: false` allows at most one call per reply.
+- Give the loop a step limit, as above, so a model that keeps calling tools can't run it forever.
+
+### Streaming tool calls
+
+With `stream: true`, calls arrive in pieces in `chunk.choices[0].delta.tool_calls`. `finalMessage()` joins them:
+
+```ts
+// With client and tools as in the example above.
+const stream = await client.chat.completions.create({
+  model: 'coaade-mind-1',
+  messages: [{ role: 'user', content: 'What is the weather in Paris?' }],
+  tools,
+  stream: true,
+});
+for await (const chunk of stream) {
+  process.stdout.write(chunk.choices[0]?.delta.content ?? '');
+}
+
+const message = await stream.finalMessage();
+for (const call of message.tool_calls ?? []) {
+  console.log(call.id, call.function.name, call.function.arguments);
+}
+```
+
+## Errors
+
+Every error the SDK throws is a `CoaadeError`. A request that fails throws an `APIError`, of one of these classes:
+
+| Class | When |
+| --- | --- |
+| `BadRequestError` | 400 or 422: the request is invalid, such as `invalid_request`, `invalid_tools` or `unsupported_content` |
+| `AuthenticationError` | 401 `invalid_api_key`: the key is missing, malformed or unknown |
+| `PermissionDeniedError` | 403: the key can't call models (`model_access_disabled`), or its plan can't use the model (`model_not_in_plan`) |
+| `NotFoundError` | 404 `model_not_found`: no such model |
+| `RateLimitError` | 429 `rate_limit_exceeded` or `model_busy` |
+| `InternalServerError` | 5xx, such as `model_error`, `model_timeout` or `service_unavailable` |
+| `APIStatusError` | Any other error status, such as 413 `context_length_exceeded`. The base class of the six above |
+| `APIConnectionError` | The API couldn't be reached, or the connection broke |
+| `APITimeoutError` | No answer within `timeout`. A kind of `APIConnectionError` |
+
+An `APIError` has:
+
+- `code`: the machine-readable code. Branch on this, not on `message`.
+- `message`, `type` and `param`, as in the API's [error body](/docs/api/chat-completions#errors).
+- `status`: the HTTP status, or `undefined` for a connection error or an error inside a stream.
+- `requestId`: the response's `x-request-id`. Quote it if you contact support.
+- `body`: the error body, parsed as JSON, or as text when it isn't JSON.
+
+An `APIStatusError` also has the response `headers`, and a `RateLimitError` has `retryAfter`: the `Retry-After` header in seconds, or `undefined` without one.
+
+```ts
+import Coaade, { APIConnectionError, APIStatusError, RateLimitError } from '@coaade/sdk';
+
+const client = new Coaade();
+
+try {
+  const completion = await client.chat.completions.create({
+    model: 'coaade-code-2',
+    messages: [{ role: 'user', content: 'Hello' }],
+  });
+  console.log(completion.choices[0].message.content);
+} catch (err) {
+  if (err instanceof RateLimitError) {
+    console.error('Rate limited:', err.code, err.retryAfter);
+  } else if (err instanceof APIStatusError) {
+    console.error(err.status, err.code, err.message, err.requestId);
+  } else if (err instanceof APIConnectionError) {
+    console.error("Couldn't reach the Coaade API");
+  } else {
+    throw err;
+  }
+}
+```
+
+[Call models](/docs/api/chat-completions#errors) lists every code with its status.
+
+## Retries
+
+The SDK retries a request that failed with a connection error, a timeout, or a `408`, `409`, `429` or `5xx` status. It retries up to `maxRetries` times, 2 by default, then throws the last error.
+
+- Between tries it waits about 0.5 seconds, then 1 second, doubling each time up to 8 seconds. Each wait is shortened at random by up to a quarter, so many clients don't retry at the same moment.
+- When the response has a `Retry-After` header, the SDK waits that long instead. If `Retry-After` asks for more than 60 seconds, it throws the error at once, so you can decide.
+- Other `4xx` errors are never retried.
+- A stream is retried only until it starts.
+
+A non-streamed answer has to arrive within `timeout`, or the try fails with an `APITimeoutError` and is retried. For long answers, stream, or raise `timeout`. Set `maxRetries: 0` to turn retries off.
