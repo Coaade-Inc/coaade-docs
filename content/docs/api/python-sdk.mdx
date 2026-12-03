@@ -3,10 +3,6 @@ title: Python SDK
 description: Call Coaade Mind 1.0 and Coaade Code 2.0 from Python with the coaade package, with sync and async clients, streaming, tool calling, typed responses and automatic retries.
 ---
 
-<Callout title="Coming soon to PyPI">
-  The `coaade` package is pending publication on PyPI. Until it's live, `pip install coaade` won't find it.
-</Callout>
-
 `coaade` is the official Python library for the [model API](/docs/api/chat-completions). It sends the same requests as the HTTP examples on that page, and adds typed responses, stream helpers and retries, with a sync client, `Coaade`, and an async one, `AsyncCoaade`. `client.chat.completions.create()` calls `POST /v1/chat/completions`, and `client.models.list()` calls `GET /v1/models`.
 
 It runs on Python 3.9 or later and depends on [httpx](https://www.python-httpx.org/) and [anyio](https://anyio.readthedocs.io/).
