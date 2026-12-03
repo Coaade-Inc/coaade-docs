@@ -50,7 +50,7 @@ Internal material (the admin dashboard, deployment and infrastructure, Stripe se
 
 ## Search and AI
 
-- Search runs on a static Orama index built at build time (`/api/search`).
+- Search runs on a static Orama index built at build time (`/api/search.json`).
 - `/llms.txt` and `/llms-full.txt` expose the docs for AI assistants, and every page has **Copy Markdown**.
 
 ## Hosting
