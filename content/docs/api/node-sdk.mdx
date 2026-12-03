@@ -3,7 +3,7 @@ title: Node.js SDK
 description: Call Coaade Mind 1.0 and Coaade Code 2.0 from TypeScript or JavaScript with the coaade npm package, with streaming, tool calling, types and automatic retries.
 ---
 
-`coaade` is the official Node.js library for the [model API](/docs/api/chat-completions). It sends the same requests as the HTTP examples on that page, and adds types for every request and response, stream helpers and retries. `client.chat.completions.create()` calls `POST /v1/chat/completions`, and `client.models.list()` calls `GET /v1/models`.
+`@coaade/sdk` is the official Node.js library for the [model API](/docs/api/chat-completions). It sends the same requests as the HTTP examples on that page, and adds types for every request and response, stream helpers and retries. `client.chat.completions.create()` calls `POST /v1/chat/completions`, and `client.models.list()` calls `GET /v1/models`.
 
 It runs on Node.js 18 or later with the built-in `fetch`, ships as both an ES module and CommonJS, and has no runtime dependencies.
 
@@ -20,13 +20,13 @@ It runs on Node.js 18 or later with the built-in `fetch`, ships as both an ES mo
 ## Install
 
 ```bash
-npm install coaade
+npm install @coaade/sdk
 ```
 
 ## Create a client
 
 ```ts
-import Coaade from 'coaade';
+import Coaade from '@coaade/sdk';
 
 const client = new Coaade(); // reads COAADE_API_KEY
 ```
@@ -34,7 +34,7 @@ const client = new Coaade(); // reads COAADE_API_KEY
 The client reads your key from the `COAADE_API_KEY` environment variable and calls `https://api.coaade.com/v1`. Pass options to set these and more:
 
 ```ts
-import Coaade from 'coaade';
+import Coaade from '@coaade/sdk';
 
 const client = new Coaade({
   apiKey: process.env.MY_COAADE_KEY, // default: the COAADE_API_KEY environment variable
@@ -65,7 +65,7 @@ const client = new Coaade({
 <Tab value="ES module">
 
 ```ts
-import Coaade from 'coaade';
+import Coaade from '@coaade/sdk';
 
 const client = new Coaade();
 
@@ -84,7 +84,7 @@ console.log(completion.choices[0].message.content);
 <Tab value="CommonJS">
 
 ```js
-const { Coaade } = require('coaade');
+const { Coaade } = require('@coaade/sdk');
 
 const client = new Coaade();
 
@@ -111,14 +111,14 @@ The other examples on this page are TypeScript, written as ES modules with top-l
 - `usage` holds the token counts.
 - `id` matches the response's `x-request-id` header. Quote it if you contact support.
 
-Every request and response type is exported from `coaade`, such as `ChatCompletion`, `ChatCompletionChunk`, `ChatCompletionMessage`, `MessageParam`, `ToolParam` and `ToolCall`.
+Every request and response type is exported from `@coaade/sdk`, such as `ChatCompletion`, `ChatCompletionChunk`, `ChatCompletionMessage`, `MessageParam`, `ToolParam` and `ToolCall`.
 
 ### Models and parameters
 
 Name the model in `model`: `coaade-mind-1` (Coaade Mind 1.0, all plans) or `coaade-code-2` (Coaade Code 2.0, Pro, Team and Enterprise). See [Choosing a model](/docs/api/chat-completions#choosing-a-model). `client.models.list()` returns the models your key can call:
 
 ```ts
-import Coaade from 'coaade';
+import Coaade from '@coaade/sdk';
 
 const client = new Coaade();
 
@@ -133,7 +133,7 @@ console.log(models.data.map((model) => model.id));
 With `stream: true`, `create()` resolves to a `Stream` as soon as the answer starts. Read its chunks with `for await`. Each one is a `ChatCompletionChunk`.
 
 ```ts
-import Coaade from 'coaade';
+import Coaade from '@coaade/sdk';
 
 const client = new Coaade();
 
@@ -164,7 +164,7 @@ console.log('\n', completion.usage);
 Describe your functions in `tools`. When the model wants to call one, `finish_reason` is `'tool_calls'` and `message.tool_calls` holds the calls. Your code runs them, sends each result back in a `tool` message, and calls `create()` again. Coaade never runs a tool. See [Tool calling](/docs/api/chat-completions#tool-calling) for the rules.
 
 ```ts
-import Coaade, { type MessageParam, type ToolCall, type ToolParam } from 'coaade';
+import Coaade, { type MessageParam, type ToolCall, type ToolParam } from '@coaade/sdk';
 
 const client = new Coaade();
 
@@ -264,7 +264,7 @@ An `APIError` has:
 An `APIStatusError` also has the response `headers`, and a `RateLimitError` has `retryAfter`: the `Retry-After` header in seconds, or `undefined` without one.
 
 ```ts
-import Coaade, { APIConnectionError, APIStatusError, RateLimitError } from 'coaade';
+import Coaade, { APIConnectionError, APIStatusError, RateLimitError } from '@coaade/sdk';
 
 const client = new Coaade();
 
