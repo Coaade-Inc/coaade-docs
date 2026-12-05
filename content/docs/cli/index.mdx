@@ -25,14 +25,15 @@ Run `coaade` without a prompt to open interactive chat: a compact header with th
 
 ## How it fits with Coaade
 
-The CLI shares your account with the [Desktop App](/docs/desktop-app). If you're signed in to Manager, the CLI is too. It can run on two providers:
+The CLI shares your account with the [Desktop App](/docs/desktop-app). If you're signed in to Manager, the CLI is too. It can run on three providers:
 
 | Provider | Where the model runs |
 | --- | --- |
 | `bedrock` (default) | Amazon Bedrock, in the AWS region you choose |
-| `manager` | Your local Coaade Manager, using the active local model |
+| `manager` | Local: your Coaade Manager, using the active local model |
+| `cloud` | Cloud: Coaade's public models on your plan and your account's custom models, through the Coaade API |
 
-See [Configuration](/docs/cli/configuration#providers).
+`coaade model` lists Local and Cloud models together and switches between them. See [First run](/docs/cli/installation#first-run) and [Configuration](/docs/cli/configuration#providers).
 
 ## Next
 

@@ -11,6 +11,7 @@ Settings live in `~/.coaade/cli/config.json`. Run `coaade config` to print the c
 {
   "provider": "bedrock",
   "model": "us.anthropic.claude-opus-4-6-v1",
+  "cloud_model": "coaade-mind-1",
   "region": "us-east-1",
   "manager_url": "http://127.0.0.1:11434",
   "max_tokens": 8192,
@@ -20,12 +21,13 @@ Settings live in `~/.coaade/cli/config.json`. Run `coaade config` to print the c
 
 <TypeTable
   type={{
-    provider: { type: '"bedrock" | "manager"', description: 'Where the model runs.', default: '"bedrock"' },
+    provider: { type: '"bedrock" | "manager" | "cloud"', description: 'Where the model runs. coaade model use saves it.', default: '"bedrock"' },
     model: { type: 'string', description: 'The Bedrock inference profile or model ID.', default: '"us.anthropic.claude-opus-4-6-v1"' },
+    cloud_model: { type: 'string', description: 'The Cloud model: a Coaade public model such as coaade-mind-1, or one of your custom models (ft:BASE:NAME). coaade model use saves it.', default: '"coaade-mind-1"' },
     region: { type: 'string', description: 'AWS region for Bedrock.', default: '"us-east-1"' },
     manager_url: { type: 'string', description: 'Coaade Manager\'s local API. Must be a loopback origin.', default: '"http://127.0.0.1:11434"' },
     max_tokens: { type: 'number', description: 'Maximum tokens per response, 1 to 32,768.', default: '8192' },
-    skill_dir: { type: 'string | null', description: 'Folder of skill manifests for the bedrock provider. Defaults to ~/.coaade/skills.', default: 'null' },
+    skill_dir: { type: 'string | null', description: 'Folder of skill manifests for the bedrock and cloud providers. Defaults to ~/.coaade/skills.', default: 'null' },
   }}
 />
 
@@ -42,7 +44,11 @@ Your prompts, the files the agent reads and tool results are sent to AWS Bedrock
 
 ### `manager`
 
-Runs on the active local model in [Coaade Manager](/docs/desktop-app). Manager must be running. Needs a Coaade sign-in and a Manager API key (`COAADE_MANAGER_API_KEY` or `coaade auth manager`). Responses arrive complete rather than streamed, and images aren't supported.
+Runs on the active local model in [Coaade Manager](/docs/desktop-app), through its [local HTTP API](/docs/desktop-app/local-api). `coaade model` calls these **Local** models. Manager must be running, and you need a Coaade sign-in. The CLI connects to Manager on its own; a Manager API key (`COAADE_MANAGER_API_KEY` or `coaade auth manager`) is only for explicit integrations. Before each prompt, the CLI starts Manager's engine if it's stopped.
+
+- A model that supports tool use gets the agent's file and command tools. Its responses arrive complete rather than streamed.
+- Other local models are chat only. The reply streams, the CLI sends your prompt and `--file` contents without the automatic project context, and the model can't edit files or run commands.
+- Images aren't supported. Manager controls the active model, so switch with `coaade model use` instead of `--model`.
 
 ```bash
 coaade --provider manager "Explain this project"
@@ -53,6 +59,20 @@ coaade runtime start    # start Manager's local engine
 coaade runtime stop
 ```
 
+### `cloud`
+
+Runs Coaade models through the Coaade [model API](/docs/api/chat-completions), with streaming responses and tool calls. `coaade model` calls these **Cloud** models: the public models `coaade-mind-1` (the default, on every plan) and `coaade-code-2` (Pro, Team and Enterprise), and any custom models made for your account, named `ft:BASE:NAME`. Needs a Coaade sign-in and a Coaade API key with **Call models** turned on (`COAADE_API_KEY` or `coaade auth cloud`).
+
+```bash
+coaade model use coaade-code-2                                        # save Cloud and this model
+coaade --provider cloud --model coaade-mind-1 "Explain this project"  # this command only
+```
+
+- `--model` sets the Cloud model for one command. `coaade model use` saves it as `cloud_model`.
+- A model without tool calling is used for chat only. Images aren't supported yet.
+- Skills from `~/.coaade/skills` or `skill_dir` are added to the instructions.
+- Coaade meters Cloud usage against your plan.
+
 ## Environment variables
 
 | Variable | Purpose |
@@ -60,6 +80,7 @@ coaade runtime stop
 | `AWS_BEARER_TOKEN_BEDROCK` | Bedrock API key |
 | `AWS_REGION`, `AWS_DEFAULT_REGION` | Bedrock region |
 | `COAADE_MANAGER_API_KEY` | API key for Coaade Manager's local API |
+| `COAADE_API_KEY` | Coaade API key with **Call models** for the `cloud` provider. The Coaade SDKs read it too. |
 | `BRAVE_SEARCH_API_KEY` | Enables the `web_search` tool |
 | `COAADE_CLI_HOME` | Moves CLI config, keys, sessions and project settings (default `~/.coaade/cli`) |
 | `COAADE_DATA_DIR` | Moves the shared account database folder (for testing) |
@@ -75,7 +96,7 @@ Environment variables take priority over saved key files.
 | --- | --- |
 | `~/.coaade/coaade.db` | Shared account session, plan and usage (owned by Manager) |
 | `~/.coaade/cli/config.json` | CLI settings |
-| `~/.coaade/cli/bedrock.key`, `manager.key` | Saved provider keys (`0600`) |
+| `~/.coaade/cli/bedrock.key`, `manager.key`, `cloud.key` | Saved provider keys (`0600`) |
 | `~/.coaade/cli/sessions/` | Saved conversations |
 | `~/.coaade/cli/checkpoints/` | File snapshots for `/rewind` |
 | `~/.coaade/cli/projects/` | Per-project memory, permissions and plugin settings |

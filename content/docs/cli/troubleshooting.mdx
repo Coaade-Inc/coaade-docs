@@ -15,8 +15,11 @@ It checks your session, provider key and Manager connection without making a bil
   <Accordion title="Missing AWS_BEARER_TOKEN_BEDROCK">
     Run `coaade auth bedrock`, or `export AWS_BEARER_TOKEN_BEDROCK=...` in your shell. Only Bedrock API keys are supported, not access-key/secret pairs.
   </Accordion>
-  <Accordion title="Missing COAADE_MANAGER_API_KEY">
-    You're using the `manager` provider. Create a key on Manager's **API Keys** page, then run `coaade auth manager` or export `COAADE_MANAGER_API_KEY`.
+  <Accordion title="Start Coaade Manager to pair automatically">
+    You're using the `manager` provider and the CLI couldn't connect to Manager. Start Coaade Manager and try again. To use a key instead, create one on Manager's **API Keys** page, then run `coaade auth manager` or export `COAADE_MANAGER_API_KEY`.
+  </Accordion>
+  <Accordion title="Missing COAADE_API_KEY, or the Cloud key is refused">
+    You're using the `cloud` provider. Create a key with **Call models** turned on in the [Coaade Console](https://platform.coaade.com/api-keys), then run `coaade auth cloud` or export `COAADE_API_KEY`. Coaade keys start with `coaade_sk_`. `model_access_disabled` means **Call models** is off for the key. `model_not_in_plan` means your plan doesn't include the model; `coaade-code-2` needs Pro, Team or Enterprise.
   </Accordion>
   <Accordion title="coaade login waits forever">
     Finish signing in in the Coaade Manager window. If you just signed up, verify your email first. If Manager isn't installed, install the [Desktop App](/docs/desktop-app/installation).
