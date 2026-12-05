@@ -1,0 +1,17 @@
+---
+title: Console for admins
+description: Policies, audit log, usage, connector allowlists and observability for team and enterprise admins.
+---
+
+Admins of a Team or Enterprise plan manage bots from the Console.
+
+- **Inventory.** See and pause, resume or delete team bots.
+- **Policies.** Allow or block connectors, allow only some channels, block community connectors, restrict the websites a Bot Computer may open, and turn always-allow rules off for the team.
+- **Audit log.** Search it, export it as CSV or JSON Lines, or stream it to your own storage over HTTPS. A stream is signed so you can check where it came from.
+- **Usage.** Counts of runs, by day and by bot.
+- **Team secrets.** Keys that team bots use.
+- **Observability.** Send run, model-step and tool-call traces to your OpenTelemetry endpoint. Traces carry ids and timings, not message text.
+
+Owners and admins can change settings. Billing roles can read usage only.
+
+What admins cannot see: the text of members' personal chats and notes in personal bots.

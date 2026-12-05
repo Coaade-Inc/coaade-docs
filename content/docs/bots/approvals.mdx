@@ -1,0 +1,25 @@
+---
+title: Approvals and rules
+description: A bot asks before it changes anything. Approve once, or set an always-allow rule with hard limits.
+---
+
+## Approvals
+
+When a bot wants to use a **Write** tool, the run pauses and shows a card with the exact change. You choose **Approve** or **Decline**. Cards appear in the chat, in **Bots, Approvals**, and in an email whose link opens the card.
+
+- An approval is **signed and single-use**. It works for the exact change shown, once.
+- Only the person the card was sent to can approve it.
+- A bot never approves for itself.
+
+## Always-allow rules
+
+On Pro and Team you can tick **Always allow this** on a card. The bot then does that specific action without asking. Free plans always ask.
+
+Rules have hard limits:
+
+- A rule covers one tool, not a whole app.
+- A run that has read outside text, such as an email, a web page or a webhook body, **does not use rules** and asks again.
+- In a team, a viewer's changes always ask.
+- Admins can switch rules off for the team in the [Console](/docs/bots/console).
+
+Change or remove a rule in the bot's **Rules** tab.

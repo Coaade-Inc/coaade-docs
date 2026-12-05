@@ -1,0 +1,34 @@
+---
+title: Connectors and grants
+description: Connect apps and MCP servers to a bot, and choose exactly which read and write tools it may use.
+---
+
+A **connector** is an app a bot can use, such as GitHub, Linear or Slack. A **connection** is your own sign-in or key for that app. A **grant** says which of a connection's tools one bot may use.
+
+## The catalog
+
+The catalog holds 66 connectors, and each connector lists its tools as **Read** or **Write**. Connectors are added and checked one at a time, and the catalog shows the status of each one. Open **Bots, Connectors** to see them.
+
+You can also add any **remote MCP server** by its URL, the same way as plugins in the Cloud IDE. Bots reuse your existing connections.
+
+## Grants
+
+For each bot, tick the tools it may use. A bot cannot use a tool you did not tick.
+
+- **Read** tools look things up and change nothing.
+- **Write** tools change something. A bot asks before it uses one, unless you set an [always-allow rule](/docs/bots/approvals).
+
+The number of connections a bot can use depends on your plan. See [Limits](/docs/bots/limits).
+
+## How you sign in
+
+- Apps that use sign-in (OAuth) open a pop-up on coaade.com. Bots never see your password.
+- Apps that use a key take the key once. It is encrypted at rest and is never shown again.
+
+## Team bots
+
+On a team, an OAuth grant uses **the member who is asking**. If that member has not connected the app, the bot replies with a link to connect it. See [Team bots](/docs/bots/team-bots).
+
+## Add your own
+
+Submit a connector manifest or an MCP server for review from **Bots, Community**. Reviewed connectors show their author.
