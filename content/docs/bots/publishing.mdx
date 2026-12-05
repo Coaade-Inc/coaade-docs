@@ -1,0 +1,56 @@
+---
+title: Publish a bot
+description: Put a personal bot on your own site as a chat widget, or in your own Slack app or Telegram bot. Not available yet.
+---
+
+<Callout type="info">
+Publishing is **not available yet**. It is built and tested, and it needs to be switched on by Coaade before you see **Publish** on a bot. This page describes how it works.
+</Callout>
+
+You can publish a **personal** bot you own. A visitor does not need a Coaade account.
+
+## What a visitor can do
+
+- Chat with the bot. The bot sees the visitor as "a visitor", never your name or email, and treats what they type as untrusted.
+- Use only the tools you mark as public-safe. The default is none. Mark read tools only.
+- Never make a change. A change needs an approval and a visitor cannot approve, so the turn ends and the visitor is told it needs you.
+- Never use the Coaade connector, the Bot Computer, memory, schedules or "always allow" rules.
+
+Visitor chats run on your plan and count in your runs per day. Each visitor has a messages-per-minute limit, each network address is limited per bot, and the bot has a daily message cap. You set the first and the last. Over a limit the visitor sees a short message and the bot does not run.
+
+## Publish settings
+
+Open the bot, then **Publish**. You set:
+
+| Setting | What it does |
+| --- | --- |
+| On or off | Turns the widget and the ingress on or off. A paused bot cannot be turned on. |
+| Title and welcome text | Shown in the widget header and at the start of a chat. |
+| Allowed sites | The `https://` sites that may show the widget. A browser on any other site is refused. |
+| Public tools | The read tools a visitor's turn may use. |
+| Messages per minute, daily cap | Limits per visitor and per bot. |
+
+Turning publishing off also deletes the Slack and Telegram credentials you saved. The widget id stays the same.
+
+## The chat widget
+
+Copy the script tag shown on the Publish page into your site:
+
+```html
+<script src="https://coaade.com/bots/widget.js" data-bot="YOUR_PUBLIC_ID" async></script>
+```
+
+The widget calls Coaade from the visitor's browser. It never holds an API key, and you must never put one in a page.
+
+## Your own Slack app or Telegram bot
+
+You can answer in your own Slack app or Telegram bot instead.
+
+- **Slack:** paste your app's bot token and signing secret. Coaade shows an events URL. Set it as the app's Event Subscriptions request URL and subscribe to `message.im` and `app_mention`.
+- **Telegram:** paste the token from BotFather. Coaade sets the webhook for you.
+
+Each bot has its own address and secret, so one owner's credentials never work for another's. Tokens and secrets are stored encrypted and are never shown again.
+
+## Analytics
+
+The Publish page shows counts per day and channel: conversations, messages, new visitors and messages that were refused. Coaade keeps no visitor message text for analytics and staff do not see it.
