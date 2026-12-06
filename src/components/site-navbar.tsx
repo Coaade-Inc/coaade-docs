@@ -53,7 +53,8 @@ export function SiteNavbar() {
             : 'border-b border-transparent bg-transparent'
         }`}
       >
-        <div className="mx-auto w-full px-6 lg:px-16 xl:px-24">
+        {/* On docs pages the logo lines up with the sidebar; elsewhere the padding matches coaade.com */}
+        <div className={`mx-auto w-full ${inDocs ? 'px-4 lg:px-[15px]' : 'px-6 lg:px-16 xl:px-24'}`}>
           <div className="flex h-14 items-center justify-between gap-4">
             <Link href="/" className="flex shrink-0 items-center gap-1.5" aria-label="Coaade Docs home">
               <CoaadeMark className="h-8 w-8 text-[#7C3AED]" />
