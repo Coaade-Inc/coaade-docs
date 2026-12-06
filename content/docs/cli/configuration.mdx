@@ -10,7 +10,7 @@ Settings live in `~/.coaade/cli/config.json`. Run `coaade config` to print the c
 ```json title="~/.coaade/cli/config.json"
 {
   "provider": "bedrock",
-  "model": "us.anthropic.claude-opus-4-6-v1",
+  "model": "BEDROCK_MODEL_OR_PROFILE_ID",
   "cloud_model": "coaade-mind-1",
   "region": "us-east-1",
   "manager_url": "http://127.0.0.1:11434",
@@ -22,7 +22,7 @@ Settings live in `~/.coaade/cli/config.json`. Run `coaade config` to print the c
 <TypeTable
   type={{
     provider: { type: '"bedrock" | "manager" | "cloud"', description: 'Where the model runs. coaade model use saves it.', default: '"bedrock"' },
-    model: { type: 'string', description: 'The Bedrock inference profile or model ID.', default: '"us.anthropic.claude-opus-4-6-v1"' },
+    model: { type: 'string', description: 'The Bedrock inference profile or model ID. Until you set one, the CLI uses its default; coaade config shows the one in use.' },
     cloud_model: { type: 'string', description: 'The Cloud model: a Coaade public model such as coaade-mind-1, or one of your custom models (ft:BASE:NAME). coaade model use saves it.', default: '"coaade-mind-1"' },
     region: { type: 'string', description: 'AWS region for Bedrock.', default: '"us-east-1"' },
     manager_url: { type: 'string', description: 'Coaade Manager\'s local API. Must be a loopback origin.', default: '"http://127.0.0.1:11434"' },
