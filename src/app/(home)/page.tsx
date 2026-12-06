@@ -76,7 +76,7 @@ export default function HomePage() {
             <h1 className="text-[34px] font-bold leading-[1.1] tracking-tight md:text-[46px]">
               Build with Coaade
               <br />
-              Specialized, Local-First AI
+              Specialized AI That Runs Offline, on Your Device
             </h1>
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[var(--v2-text-muted)]">
               Guides, references and examples for every Coaade product, from your first Cloud IDE project to running
