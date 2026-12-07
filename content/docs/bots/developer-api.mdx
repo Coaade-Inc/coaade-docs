@@ -1,0 +1,38 @@
+---
+title: Developer API
+description: Start a bot's run from your own code with an API key that has Bots access. Not available yet.
+---
+
+<Callout type="info">
+The Bots developer API is **not available yet**. It is built and tested, and it needs to be switched on by Coaade first. Until then every call answers 404.
+</Callout>
+
+Start a personal bot's run from a script or service and read the result.
+
+## Give a key Bots access
+
+A key made before this feature has no Bots access. Open [API keys](/docs/api/api-keys) in the Console, then turn on **Coaade Bots access** for the key (new keys have it off). A key without it gets `403 bots_access_disabled`.
+
+Authenticate with `Authorization: Bearer coaade_sk_...`. A sign-in token is refused. The key acts as its owner, so the owner's plan limits apply. Keep the key on your server. Never put it in a browser.
+
+## Routes
+
+Base path: `https://api.coaade.com/v1/bots/api`
+
+| Route | What it does |
+| --- | --- |
+| `GET /bots` | Lists your personal bots: `id`, `name`, `handle`, `status`. |
+| `POST /bots/:id/runs` | Body `{ "message": "..." }` (up to 8,000 characters). Answers `202 { runId, status: "queued" }`. |
+| `GET /runs/:runId` | The run: `status`, `result`, `error`, `needsApproval` and times. |
+| `GET /bots/:id/runs` | The last 20 runs the API started on the bot. |
+| `POST /runs/:runId/cancel` | Cancels a run that has not finished. |
+
+`status` is `queued`, `running`, `needs_approval`, `needs_sign_in`, `succeeded`, `failed`, `cancelled` or `expired`.
+
+Send an `Idempotency-Key` header (8 to 100 characters) on a start request so a retry does not start a second run. A repeat within 24 hours answers `409 DUPLICATE`.
+
+## Approvals
+
+A run started this way runs without you watching. If the bot wants to change something, the run pauses and `needsApproval` is `true`. Only you can decide, in the app, Slack, Telegram, email or the phone. The API has no approval route and never returns an approval token.
+
+A key can read and cancel only the runs the API started.

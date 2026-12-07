@@ -29,6 +29,13 @@ const products = [
     description: 'Let ChatGPT, Claude, Claude Code, Kiro, Cursor or VS Code build, deploy and test your Coaade projects.',
   },
   {
+    title: 'Coaade Bots',
+    href: '/docs/bots',
+    tag: 'AI teammates',
+    description:
+      'Bots that work in your apps on schedules and messages, and ask before they change anything.',
+  },
+  {
     title: 'Desktop App',
     href: '/docs/desktop-app',
     tag: 'desktop',
