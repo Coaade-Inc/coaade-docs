@@ -48,7 +48,15 @@ export const metadata: Metadata = {
   publisher: 'Coaade Inc.',
   openGraph: { type: 'website', siteName: appName, locale: 'en_US' },
   twitter: { card: 'summary_large_image', site: '@CoaadeInc', creator: '@CoaadeInc' },
-  icons: { icon: '/icon.svg' },
+  icons: {
+    // The same icons as coaade.com
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+    ],
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180' },
+  },
+  manifest: '/manifest.webmanifest',
 };
 
 export const viewport: Viewport = {

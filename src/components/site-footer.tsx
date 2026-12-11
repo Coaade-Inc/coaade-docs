@@ -45,7 +45,7 @@ export function SiteFooter() {
               <span className="text-[15px] font-bold text-[var(--v2-text)]">coaade</span>
             </Link>
             <p className="mb-4 max-w-[220px] text-[14px] leading-relaxed text-[var(--v2-text-dim)]">
-              Specialized, local-first AI. Your data stays yours. Always.
+              Specialized, offline-capable, on-device AI. Your data stays yours. Always.
             </p>
             <div className="flex flex-wrap gap-3">
               {socialLinks.map((s) => (

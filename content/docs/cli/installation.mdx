@@ -1,38 +1,43 @@
 ---
 title: Installation
-description: Get the Coaade CLI with the Desktop App, with the command-line installer, or build it from source.
+description: Install the Coaade CLI with one command, with Coaade Manager or from source, then sign in and choose a Local or Cloud model.
 ---
 
-## With the Desktop App
+## Install with one command
 
-The CLI ships inside every Coaade Manager build. On first launch, Manager installs `coaade` into `~/.coaade/bin` and adds it to your shell's `PATH`. Open a new terminal and check:
-
-```bash
-coaade --version
-```
-
-See [Desktop App installation](/docs/desktop-app/installation).
-
-## With the command-line installer
-
-The command-line installer installs Manager and the CLI together and verifies both with SHA-256 checksums. It will be published with the next release:
-
-<Tabs items={['macOS / Linux', 'Windows (PowerShell)']}>
-<Tab value="macOS / Linux">
+<Tabs items={['macOS / Linux / WSL', 'Windows (PowerShell)']}>
+<Tab value="macOS / Linux / WSL">
 
 ```bash
-curl -fsSL https://api.coaade.com/public/install.sh | sh
+curl -fsSL https://coaade.com/cli/install.sh | sh
 ```
 
 </Tab>
 <Tab value="Windows (PowerShell)">
 
 ```powershell
-irm https://api.coaade.com/public/install.ps1 | iex
+irm https://coaade.com/cli/install.ps1 | iex
 ```
 
 </Tab>
 </Tabs>
+
+<Callout title="Available with the first published release">
+  The installer goes live with the first published CLI release. It downloads the CLI from the releases of the public
+  [coaade-cli-dist](https://github.com/Coaade-Inc/coaade-cli-dist/releases) repository on GitHub. Until the first
+  release is published, these commands don't install anything. Get the CLI [with Coaade Manager](#with-coaade-manager)
+  or [build it from source](#from-source) instead.
+</Callout>
+
+## With Coaade Manager
+
+The CLI ships inside every Coaade Manager build. Download Manager from [coaade.com/download](https://www.coaade.com/download) and install it. On first launch, Manager installs `coaade` into `~/.coaade/bin` and adds it to your shell's `PATH`. Open a new terminal and check:
+
+```bash
+coaade --version
+```
+
+See [Desktop App installation](/docs/desktop-app/installation) for system requirements and the steps for each platform.
 
 ## From source
 
@@ -43,7 +48,109 @@ cargo build --release --locked
 ./target/release/coaade --version
 ```
 
-The CLI supports macOS, Linux and Windows.
+Run `./target/release/coaade` from the source folder, or copy it to a folder on your `PATH`. The CLI supports macOS, Linux and Windows.
+
+## First run
+
+<Steps>
+<Step>
+
+### Sign in
+
+```bash
+coaade login
+```
+
+The CLI shares your Coaade account with Coaade Manager, so Manager needs to be installed on the same computer. `coaade login` reuses Manager's session if it has one. Otherwise Manager opens its sign-in window and the CLI waits until you finish. See [Authentication](/docs/cli/authentication) for other ways to sign in.
+
+</Step>
+<Step>
+
+### Choose Local or Cloud
+
+Choose where the model runs:
+
+| | Local | Cloud |
+| --- | --- | --- |
+| Runs on | Coaade Manager, on this computer | Coaade Cloud, through the Coaade API |
+| Models | The models you've installed in Manager | Coaade's public models on your plan, and custom models made for your account |
+| Needs | Manager with a model installed. No API key: the CLI connects to Manager on its own. | A Coaade API key with **Call models** turned on |
+| Edits files and runs commands | Only with a model that supports tool use. Other local models are chat only. | Yes. A model without tool calling is used for chat only. |
+
+**Local:** install a model on Manager's [Models](/docs/desktop-app/models) page. The CLI talks to Manager through its [local HTTP API](/docs/desktop-app/local-api).
+
+**Cloud:** create an API key with **Call models** turned on in the [Coaade Console](https://platform.coaade.com/api-keys). New keys start with it off; see [API keys](/docs/api/api-keys#permissions). Then save the key:
+
+```bash
+coaade auth cloud
+```
+
+`coaade auth cloud` asks for the key at a hidden prompt and saves it to `~/.coaade/cli/cloud.key`. You can export `COAADE_API_KEY` instead, the same variable the [Node.js](/docs/api/node-sdk) and [Python](/docs/api/python-sdk) SDKs read. Cloud mode calls the same [model API](/docs/api/chat-completions) as the SDKs. That API takes an API key, not your sign-in, so Cloud needs both.
+
+</Step>
+<Step>
+
+### Pick a model
+
+`coaade model` lists your Local and Cloud models. ● marks the one in use:
+
+```text
+In use: Cloud · coaade-mind-1
+
+Local · Coaade Manager on this computer
+    coaade-code                   Coaade Code · chat only
+
+Cloud · Coaade
+  Public models
+  ● coaade-mind-1
+    coaade-code-2
+  Custom models
+    ft:coaade-mind-1:support-bot
+
+● in use · switch: coaade model use <id> · choose from a list: coaade model use
+```
+
+- **Local** lists the models installed in Manager. **chat only** marks a model that can't edit files or run commands.
+- **Cloud** lists the public models your plan includes, `coaade-mind-1` (every plan) and `coaade-code-2` (Pro, Team and Enterprise), then any custom models made for your account. Custom model IDs look like `ft:BASE:NAME`.
+
+Run `coaade model use` to choose from a list, or name the model:
+
+```bash
+coaade model use                 # choose from a list
+coaade model use coaade-code-2   # a Cloud model
+coaade model use MODEL_ID        # or a Local one
+```
+
+Your choice is saved in `~/.coaade/cli/config.json`, so later commands use it. Choosing a Local model also makes it Manager's active model.
+
+</Step>
+<Step>
+
+### Start
+
+Open interactive chat in your project:
+
+```bash
+cd /path/to/project
+coaade
+```
+
+Or run one task and exit:
+
+```bash
+coaade "Explain this project"
+```
+
+To use a Cloud model for one command without changing your saved choice, pass `--provider` and `--model`:
+
+```bash
+coaade --provider cloud --model coaade-mind-1 "Explain this project"
+```
+
+If something isn't set up, `coaade doctor` shows what's missing without calling a model.
+
+</Step>
+</Steps>
 
 ## Shell completions
 
@@ -68,4 +175,9 @@ Selecting text in the CLI copies it to the clipboard. On Linux this needs `wl-co
 
 ## Next
 
-[Sign in](/docs/cli/authentication).
+<Cards>
+  <Card title="Everyday usage" href="/docs/cli/usage" />
+  <Card title="Authentication" href="/docs/cli/authentication" />
+  <Card title="Providers and configuration" href="/docs/cli/configuration#providers" />
+  <Card title="Command and flag reference" href="/docs/cli/reference" />
+</Cards>

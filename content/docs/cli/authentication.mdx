@@ -76,7 +76,9 @@ The saved key is stored at `~/.coaade/cli/bedrock.key`. On macOS and Linux the f
 
 ### Local Manager
 
-To run on a local model through Coaade Manager, you also need a Coaade API key from Manager's [API Keys](/docs/desktop-app/keys-and-licenses#api-keys) page:
+Local models need no extra key. While Coaade Manager is running, the CLI connects to it on its own and ties each request to your signed-in account.
+
+For an explicit integration, you can use a Coaade API key from Manager's [API Keys](/docs/desktop-app/keys-and-licenses#api-keys) page instead. When a key is set, the CLI uses it rather than connecting on its own:
 
 ```bash
 export COAADE_MANAGER_API_KEY="coaade_sk_..."
@@ -85,6 +87,20 @@ coaade auth manager
 ```
 
 The saved key is stored at `~/.coaade/cli/manager.key`.
+
+### Coaade Cloud
+
+Cloud models need a Coaade API key with **Call models** turned on, as well as your sign-in. The [model API](/docs/api/chat-completions) takes API keys, not the account sign-in, and your conversations still belong to the signed-in account. Create a key in the [Coaade Console](https://platform.coaade.com/api-keys) (see [API keys](/docs/api/api-keys#permissions)), then save it:
+
+```bash
+coaade auth cloud
+# or
+export COAADE_API_KEY="coaade_sk_..."
+```
+
+The saved key is stored at `~/.coaade/cli/cloud.key`, with the same file permissions as the other keys. `COAADE_API_KEY` is the variable the Coaade SDKs read, and it takes priority over the saved key.
+
+The CLI checks that the key starts with `coaade_sk_` and sends it only to the Coaade API (`COAADE_API_URL`). The key never appears in sessions or config output, and the shell commands, hooks and MCP servers the CLI starts don't inherit `COAADE_API_KEY`.
 
 ## Diagnose problems
 

@@ -28,9 +28,9 @@ Run without a prompt or command for interactive chat. Use `/help` inside chat.
 | `coaade status` | Show account and provider configuration |
 | `coaade doctor` | Diagnose session, key and Manager problems |
 | `coaade config` | Print settings and the config file path |
-| `coaade auth [bedrock\|manager]` | Save a provider key (default `bedrock`) |
+| `coaade auth [bedrock\|manager\|cloud]` | Save a provider key (default `bedrock`). `cloud` saves a Coaade API key. |
 | `coaade sessions` | List saved sessions |
-| `coaade model [list\|use] [ID]` | List or switch Manager models |
+| `coaade model [list\|use] [ID]` | List Local and Cloud models, or switch. `use` without an ID opens a picker. |
 | `coaade skill` | List Manager skill packs |
 | `coaade runtime start\|stop` | Start or stop Manager's local engine |
 | `coaade completion SHELL` | Print completions for `bash`, `zsh`, `fish`, `powershell` or `elvish` |
@@ -45,8 +45,8 @@ Run without a prompt or command for interactive chat. Use `/help` inside chat.
 | `--error TEXT` | | An error message to debug |
 | `--image PATH` | | Attach an image (PNG/JPEG/GIF/WebP, up to 3.75 MB). Repeat for more. |
 | `--mode build\|plan` | `build` | Agent mode |
-| `--provider bedrock\|manager` | from config | Model provider |
-| `--model ID` | from config | Model or inference profile |
+| `--provider bedrock\|manager\|cloud` | from config | Model provider |
+| `--model ID` | from config | Model for this command: a Cloud model ID with `cloud`, otherwise a model or inference profile |
 | `--region REGION` | from config | AWS region for Bedrock |
 | `-y, --yes` | off | Approve file edits without prompting |
 | `--allow-shell` | off | Approve model-requested shell commands |
