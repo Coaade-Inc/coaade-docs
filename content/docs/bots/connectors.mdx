@@ -5,9 +5,23 @@ description: Connect apps and MCP servers to a bot, and choose exactly which rea
 
 A **connector** is an app a bot can use, such as GitHub, Linear or Slack. A **connection** is your own sign-in or key for that app. A **grant** says which of a connection's tools one bot may use.
 
+## Words used here
+
+These words are used the same way in chat, the Cloud IDE and Bots.
+
+- **MCP server.** A program that gives AI apps tools, at a web address. Most are run by the vendor. Example: Notion's MCP server.
+- **Connector.** One entry in Coaade's catalog, either a link to a vendor's MCP server or an app Coaade talks to directly. Example: the Notion connector.
+- **Connection.** Your own sign-in to a connector. Two people using the Notion connector have two connections. Example: you signed in to Notion with your account.
+- **Plugin.** The Cloud IDE and coaade.com name for a connection you have turned on. It is the same thing as a connection, not a separate system. Example: Notion shown on the Plugins tab.
+- **Coaade MCP server.** It goes the other way. It offers Coaade's own tools (projects, files, deploys) to outside AI apps such as Claude Desktop. Example: you add `https://api.coaade.com/mcp` to Claude Desktop. See [MCP server](/docs/api/mcp-server).
+
+A connection is saved once on your account, so a connector you sign in to in chat also works in the IDE and in your bots.
+
+To list the catalog from code, use [`GET /v1/connectors`](/docs/api/connectors).
+
 ## The catalog
 
-The catalog holds 66 connectors, and each connector lists its tools as **Read** or **Write**. Connectors are added and checked one at a time, and the catalog shows the status of each one. Open **Bots, Connectors** to see them.
+The catalog holds 66 connectors, and each connector lists its tools as **Read** or **Write**. Connectors are added and checked one at a time, and the catalog shows the status of each one. Open **Bots, Connectors** to see them, or call [`GET /v1/connectors`](/docs/api/connectors).
 
 You can also add any **remote MCP server** by its URL, the same way as plugins in the Cloud IDE. Bots reuse your existing connections.
 
