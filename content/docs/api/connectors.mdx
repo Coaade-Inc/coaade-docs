@@ -1,0 +1,71 @@
+---
+title: Connectors
+description: List the MCP servers and apps Coaade can connect, with their setup status and your own connection state.
+---
+
+Coaade keeps one catalog of the MCP servers and apps you can connect. Chat, the Cloud IDE and Coaade Bots all read it. For what the words mean, see [Connectors and grants](/docs/bots/connectors#words-used-here).
+
+## List connectors
+
+<Endpoint method="GET" path="/v1/connectors" auth="bearer">
+  Every connector you can connect, with your connection state. Needs an access token. It does not depend on Bots being turned on for your account.
+</Endpoint>
+
+Optional query parameters:
+
+| Parameter | Values |
+| --- | --- |
+| `kind` | `mcp` (a vendor's MCP server) or `native` (an app Coaade runs against the vendor's API) |
+| `category` | A category name, such as `Developer tools` |
+| `q` | Words to look for in the name, category or id |
+| `status` | `available` or `needs_setup` |
+
+```bash
+curl "https://api.coaade.com/v1/connectors?status=available" \
+  -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+```json
+{
+  "connectors": [
+    {
+      "id": "notion",
+      "name": "Notion",
+      "category": "Productivity",
+      "kind": "mcp",
+      "authType": "oauth",
+      "clientConfigured": true,
+      "status": "available",
+      "plans": ["free", "pro", "team", "enterprise"],
+      "docsUrl": "https://developers.notion.com",
+      "icon": null,
+      "connection": { "state": "connected", "count": 1 }
+    }
+  ],
+  "total": 1
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `authType` | How you sign in: `oauth`, `api_key`, `header`, `basic` or `none` |
+| `status` | `available` when you can sign in now. `needs_setup` when Coaade has not registered with that vendor yet. |
+| `plans` | The plans that can use it |
+| `connection.state` | `not_connected`, `connected`, `disabled`, `needs_sign_in` or `error` |
+| `connection.count` | How many of your connections belong to this connector |
+
+The answer holds names and counts only. It never contains a URL, token or account name. An invalid query parameter returns `422` (see [Errors](/docs/api/errors)).
+
+## Admin: list every connector
+
+<Endpoint method="GET" path="/v1/admin/connectors" auth="bearer">
+  Coaade staff only. Every catalog entry plus the totals for Plugins, custom MCP servers and the Coaade MCP server, with status and health.
+</Endpoint>
+
+Filters: `type` (`connector`, `plugin`, `custom-host` or `coaade-mcp`), `kind`, `category`, `q`, `status` (`ok`, `needs_setup`, `degraded`, `draft` or `retired`), `configured` (`true` or `false`) and `days` (1 to 30, default 7, the window for call counts).
+
+<Endpoint method="GET" path="/v1/admin/connectors/{id}" auth="bearer">
+  Coaade staff only. One row with its details.
+</Endpoint>
+
+Rows show counts of people and calls, never who they are. There is no endpoint that changes a status: a connector's status comes from the catalog that ships with the API.
